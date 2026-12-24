@@ -1,0 +1,67 @@
+/* Actual page content enters as the visitor scrolls; every section keeps its normal height. */
+.scroll-section { position: relative; perspective: 1500px; scroll-margin-top: 0; }
+.scroll-section-surface { position: relative; transform-origin: center top; backface-visibility: hidden; }
+.scroll-section-unfold { padding-block: 18px; }
+.scroll-section-unfold .scroll-section-surface { transform-origin: center 25%; }
+.scroll-section-surface:focus-within { backface-visibility: visible; }
+.text-reveal { overflow: visible; }
+.text-reveal-line { display: block; }
+.text-reveal-mask { display: inline-block; vertical-align: bottom; overflow: hidden; padding: .1em .05em .18em; margin: -.1em -.05em -.18em; margin-right: .24em; }
+.text-reveal-mask:last-child { margin-right: 0; }
+.text-reveal-word, .scroll-quote-word { display: inline-block; transform-origin: left bottom; }
+.text-reveal-accent { color: #2d5743; }
+.why-section .text-reveal-accent { color: #e2c281; }
+.section-heading > [data-content-reveal] p { font-size: 15px; line-height: 1.9; color: var(--text-muted); padding-bottom: 6px; }
+.home-page .tours-grid { perspective: 1500px; }
+.tour-card { transform-origin: center 85%; backface-visibility: hidden; }
+.tour-photo-reveal { position: absolute; inset: 0; overflow: hidden; }
+.tour-photo-reveal img { display: block; width: 100%; height: 100%; object-fit: cover; transition: transform .9s var(--ease); }
+.tour-card:hover .tour-photo-reveal img { transform: scale(1.055); }
+.tour-card-content > .tour-category { display: inline-block; }
+.benefits-grid { perspective: 1200px; }
+.benefit { transform-origin: center bottom; backface-visibility: hidden; }
+.benefit-icon { transition: transform .6s var(--ease); }
+.benefit:hover .benefit-icon { transform: translateY(-5px) rotate(-8deg); }
+.image-reveal { position: relative; overflow: hidden; }
+.image-reveal-frame { width: 100%; height: 100%; overflow: hidden; }
+.story-copy .text-link { margin-top: 21px; }
+.story-copy .text-reveal { margin-top: 20px; }
+.scroll-quote-section { position: relative; padding-top: 40px; padding-bottom: 95px; }
+.scroll-quote-section > div { padding-top: 0; border-top: 0; }
+.scroll-quote-section .scroll-quote-rule { height: 1px; width: 100%; background: #c9cfbc; transform-origin: center; margin-bottom: 42px; }
+.scroll-quote-section .scroll-quote { font-size: clamp(30px, 3.2vw, 45px); line-height: 1.5; margin-top: 20px; font-weight: 650; letter-spacing: -.04em; }
+.scroll-quote-line { display: block; }
+.scroll-quote-accent { color: #2d5743; }
+.scroll-quote-section .scroll-quote .text-reveal-mask { margin-right: .2em; }
+.scroll-quote-section .scroll-quote .text-reveal-mask:last-child { margin-right: 0; }
+.scroll-quote-section .eyebrow { justify-content: center; margin-top: 17px; }
+.scroll-quote-section a { margin-top: 25px; }
+.booking-layout { perspective: 1500px; }
+.booking-intro > .text-reveal { margin-top: 23px; }
+.booking-form-card { transform-origin: left center; backface-visibility: hidden; }
+.faq-item { transform-origin: left center; }
+.faq-intro > .text-reveal { margin-top: 19px; }
+.home-page [data-content-reveal="unfold"] { transform-style: preserve-3d; }
+
+[data-motion="reduced"] .scroll-section { perspective: none; }
+[data-motion="reduced"] .scroll-section-surface { transform: none !important; clip-path: none !important; }
+[data-motion="reduced"] .text-reveal-word, [data-motion="reduced"] .scroll-quote-word,
+[data-motion="reduced"] [data-image-reveal] { transform: none !important; clip-path: none !important; opacity: 1 !important; }
+
+@media (max-width: 900px) {
+  .section-heading > [data-content-reveal] p { font-size: 14px; }
+}
+@media (max-width: 700px) {
+  .scroll-section-unfold { padding-block: 8px; }
+  .text-reveal-mask { margin-right: .2em; }
+  .section-heading > [data-content-reveal] p { padding-top: 20px; font-size: 14px; }
+  .story-copy .text-reveal { margin-top: 18px; }
+  .scroll-quote-section { padding-top: 10px; padding-bottom: 65px; }
+  .scroll-quote-section .scroll-quote { font-size: 28px; line-height: 1.55; }
+  .scroll-quote-section .scroll-quote-rule { margin-bottom: 34px; }
+  .booking-intro > .text-reveal { margin-top: 20px; }
+  .faq-intro > .text-reveal { margin-top: 19px; }
+}
+@media (hover: none) {
+  .tour-card:hover .tour-photo-reveal img, .benefit:hover .benefit-icon { transform: none; }
+}
