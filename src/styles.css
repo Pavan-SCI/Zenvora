@@ -49,7 +49,7 @@ h2 em { font-weight: 400; }
 .mobile-break { display: none; }
 
 /* A quiet, persistent navigation. */
-.site-header { position: sticky; top: 0; z-index: 40; background: #fbf9f5f5; backdrop-filter: blur(16px); transition: box-shadow .3s; }
+.site-header { position: sticky; top: 0; z-index: 40; background: #fbf9f5fa; border-bottom: 1px solid #0f3d330a; transform: translateZ(0); transition: box-shadow .25s; }
 .site-header.is-scrolled { box-shadow: 0 2px 24px #14382a0a; }
 .navbar { height: 94px; display: flex; align-items: center; justify-content: space-between; gap: 32px; }
 .brand { display: inline-flex; align-items: center; gap: 11px; flex-shrink: 0; }
@@ -123,8 +123,9 @@ h2 em { font-weight: 400; }
 .tour-image-button { width: 100%; position: relative; display: block; padding: 0; aspect-ratio: 1.42; overflow: hidden; text-align: left; color: #fff; background: #617862; }
 .tour-image-button::after { content: ''; position: absolute; inset: 0; background: linear-gradient(transparent 54%, #071f1a8a); pointer-events: none; }
 .tour-image-button > img { width: 100%; height: 100%; object-fit: cover; transition: transform .85s var(--ease); }
+.tour-photo-fallback { width: 100%; height: 100%; display: grid; place-items: center; padding: 24px; background: linear-gradient(145deg, #10352b 0%, #1c5747 100%); color: #f6e7c4; font-family: 'Playfair Display', Georgia, serif; font-size: 22px; text-align: center; }
 .tour-card:hover .tour-image-button > img { transform: scale(1.045); }
-.tour-badge { position: absolute; top: 17px; left: 17px; padding: 7px 10px; background: #fbf9f1; backdrop-filter: blur(8px); color: #34533f; border-radius: 4px; font-size: 12px; font-weight: 600; z-index: 1; }
+.tour-badge { position: absolute; top: 17px; left: 17px; padding: 7px 10px; background: #fbf9f1; color: #34533f; border-radius: 4px; font-size: 12px; font-weight: 600; z-index: 1; }
 .tour-image-arrow { position: absolute; right: 14px; top: 14px; width: 31px; height: 31px; border: 1px solid #ffffff80; border-radius: 50%; display: flex; align-items: center; justify-content: center; z-index: 1; background: #123f2724; transition: background .25s, transform .3s; }
 .tour-image-button:hover .tour-image-arrow { transform: rotate(45deg); background: var(--green); }
 .tour-image-location { display: flex; align-items: center; gap: 6px; position: absolute; z-index: 1; bottom: 17px; left: 19px; font-family: 'Manrope', sans-serif; font-size: 12px; letter-spacing: 1.3px; font-weight: 500; }
@@ -264,7 +265,7 @@ h2 em { font-weight: 400; }
 .detail-facts { display: flex; align-items: center; flex-wrap: wrap; gap: 20px; margin-top: 17px; }
 .detail-facts > span { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--text-muted); }
 .detail-facts svg { stroke-width: 1.4; }
-.detail-anchor-nav { display: flex; gap: 27px; border-top: 1px solid #e5e7db; border-bottom: 1px solid #e5e7db; padding: 0 33px; background: #fbf9f5f5; position: sticky; top: 0; z-index: 3; backdrop-filter: blur(8px); }
+.detail-anchor-nav { display: flex; gap: 27px; border-top: 1px solid #e5e7db; border-bottom: 1px solid #e5e7db; padding: 0 33px; background: #fbf9f5fa; position: sticky; top: 0; z-index: 3; transform: translateZ(0); }
 .detail-anchor-nav a { padding: 15px 0; font-size: 12px; font-weight: 500; color: var(--text-muted); white-space: nowrap; border-bottom: 2px solid transparent; transition: border-color .2s; }
 .detail-anchor-nav a:hover { border-color: #a99155; }
 .detail-layout { display: grid; grid-template-columns: 1fr 305px; gap: 34px; padding: 8px 33px 36px; }
@@ -652,7 +653,7 @@ h2 em { font-weight: 400; }
   html, .detail-scroll { scroll-behavior: auto; }
 }
 @media (hover: none) {
-  .button:hover, .floating-whatsapp:hover { transform: none; }
+  .button:hover, .floating-whatsapp:hover, .tour-card:hover, .tour-details-button:hover, .tour-image-button:hover .tour-image-arrow { transform: none; box-shadow: none; }
   .tour-card:hover .tour-image-button > img { transform: none; }
 }
 

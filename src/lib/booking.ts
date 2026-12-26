@@ -1,5 +1,6 @@
 import { site } from '../config/site'
 import { tours } from '../data/tours'
+import { calculateOptionPricing } from './pricing'
 import type { BookingDetails, Tour } from '../types'
 
 export function localToday() {
@@ -18,13 +19,23 @@ export function whatsappLink(message: string) {
 export function bookingLink(details: BookingDetails, selectedTour?: Tour) {
   const tour = selectedTour ?? tours.find(item => item.id === details.tourId) ?? tours[0]
   const option = tour.options.find(item => item.id === details.optionId) ?? tour.options[0]
+  const pricing = calculateOptionPricing(option, details.guests)
+  const priceLine = pricing.formattedTotal !== null
+    ? pricing.isPerPerson
+      ? `Estimated total: $${pricing.formattedTotal} USD ($${pricing.formattedUnit}/person × ${pricing.guests})`
+      : `Starting rate: $${pricing.formattedUnit} USD`
+    : ''
+
   const message = [
     `Hello Zenvora! I’d love to enquire about ${tour.name}.`,
     details.name.trim() ? `Name: ${details.name.trim()}` : '',
+    details.phone?.trim() ? `Phone / WhatsApp: ${details.phone.trim()}` : '',
+    details.email?.trim() ? `Email: ${details.email.trim()}` : '',
     `Option / pickup: ${option.label}`,
     `Pickup area: ${option.pickup}`,
     `Requested date: ${formatDate(details.date)}`,
-    `Guests: ${details.guests}`,
+    `Guests: ${pricing.guests}`,
+    priceLine,
     details.notes.trim() ? `Hotel / notes: ${details.notes.trim()}` : '',
     'Please confirm availability, the final price for our party, and booking terms. Thank you!',
   ].filter(Boolean).join('\n')

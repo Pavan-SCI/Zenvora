@@ -1,9 +1,10 @@
 /* Actual page content enters as the visitor scrolls; every section keeps its normal height. */
-.scroll-section { position: relative; perspective: 1500px; scroll-margin-top: 0; }
-.scroll-section-surface { position: relative; transform-origin: center top; backface-visibility: hidden; }
-.scroll-section-unfold { padding-block: 18px; }
-.scroll-section-unfold .scroll-section-surface { transform-origin: center 25%; }
-.scroll-section-surface:focus-within { backface-visibility: visible; }
+.scroll-section { position: relative; scroll-margin-top: 0; }
+.scroll-section-surface { position: relative; transform-origin: center top; contain: layout style; }
+.scroll-section-unfold { padding-block: 18px; perspective: 1400px; }
+.scroll-section-unfold .scroll-section-surface { transform-origin: center 25%; backface-visibility: hidden; }
+.scroll-section-curtain > .scroll-section-surface { overflow: clip; }
+.scroll-section-veil { position: absolute; inset: 0; background: #fbf9f5; transform-origin: right center; pointer-events: none; z-index: 3; }
 .text-reveal { overflow: visible; }
 .text-reveal-line { display: block; }
 .text-reveal-mask { display: inline-block; vertical-align: bottom; overflow: hidden; padding: .1em .05em .18em; margin: -.1em -.05em -.18em; margin-right: .24em; }
@@ -12,18 +13,18 @@
 .text-reveal-accent { color: #2d5743; }
 .why-section .text-reveal-accent { color: #e2c281; }
 .section-heading > [data-content-reveal] p { font-size: 15px; line-height: 1.9; color: var(--text-muted); padding-bottom: 6px; }
-.home-page .tours-grid { perspective: 1500px; }
-.tour-card { transform-origin: center 85%; backface-visibility: hidden; }
+.tour-card { transform-origin: center 85%; }
 .tour-photo-reveal { position: absolute; inset: 0; overflow: hidden; }
-.tour-photo-reveal img { display: block; width: 100%; height: 100%; object-fit: cover; transition: transform .9s var(--ease); }
-.tour-card:hover .tour-photo-reveal img { transform: scale(1.055); }
+.tour-photo-reveal img { display: block; width: 100%; height: 100%; object-fit: cover; transition: transform .75s var(--ease); }
+.tour-card:hover .tour-photo-reveal img { transform: scale(1.05); }
 .tour-card-content > .tour-category { display: inline-block; }
 .benefits-grid { perspective: 1200px; }
 .benefit { transform-origin: center bottom; backface-visibility: hidden; }
-.benefit-icon { transition: transform .6s var(--ease); }
-.benefit:hover .benefit-icon { transform: translateY(-5px) rotate(-8deg); }
+.benefit-icon { transition: transform .45s var(--ease); }
+.benefit:hover .benefit-icon { transform: translateY(-4px) rotate(-6deg); }
 .image-reveal { position: relative; overflow: hidden; }
 .image-reveal-frame { width: 100%; height: 100%; overflow: hidden; }
+.image-reveal-veil { position: absolute; inset: 0; background: #fbf9f5; transform-origin: right center; pointer-events: none; z-index: 2; }
 .story-copy .text-link { margin-top: 21px; }
 .story-copy .text-reveal { margin-top: 20px; }
 .scroll-quote-section { position: relative; padding-top: 40px; padding-bottom: 95px; }
@@ -36,15 +37,18 @@
 .scroll-quote-section .scroll-quote .text-reveal-mask:last-child { margin-right: 0; }
 .scroll-quote-section .eyebrow { justify-content: center; margin-top: 17px; }
 .scroll-quote-section a { margin-top: 25px; }
-.booking-layout { perspective: 1500px; }
+.booking-layout { perspective: 1400px; }
 .booking-intro > .text-reveal { margin-top: 23px; }
 .booking-form-card { transform-origin: left center; backface-visibility: hidden; }
 .faq-item { transform-origin: left center; }
 .faq-intro > .text-reveal { margin-top: 19px; }
-.home-page [data-content-reveal="unfold"] { transform-style: preserve-3d; }
 
-[data-motion="reduced"] .scroll-section { perspective: none; }
-[data-motion="reduced"] .scroll-section-surface { transform: none !important; clip-path: none !important; }
+[data-motion="reduced"] .scroll-section-unfold,
+[data-motion="reduced"] .benefits-grid,
+[data-motion="reduced"] .booking-layout { perspective: none; }
+[data-motion="reduced"] .scroll-section-veil,
+[data-motion="reduced"] .image-reveal-veil { display: none; }
+[data-motion="reduced"] .scroll-section-surface { transform: none !important; opacity: 1 !important; clip-path: none !important; }
 [data-motion="reduced"] .text-reveal-word, [data-motion="reduced"] .scroll-quote-word,
 [data-motion="reduced"] [data-image-reveal] { transform: none !important; clip-path: none !important; opacity: 1 !important; }
 

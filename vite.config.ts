@@ -3,6 +3,8 @@ import react from '@vitejs/plugin-react'
 import tailwindcss from '@tailwindcss/vite'
 import { tours } from './src/data/tours'
 import { tourMetadata } from './src/lib/pageMetadata'
+import { createAdmin2faMiddleware } from './server/admin2faMiddleware.ts'
+import { createBookingAlertMiddleware } from './server/bookingAlertMiddleware.ts'
 
 function escapeAttribute(value: string) {
   return value.replaceAll('&', '&amp;').replaceAll('"', '&quot;').replaceAll('<', '&lt;').replaceAll('>', '&gt;')
@@ -10,10 +12,71 @@ function escapeAttribute(value: string) {
 
 export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, process.cwd(), 'VITE_')
+  const serverEnv = loadEnv(mode, process.cwd(), '')
+  for (const key of [
+    'ADMIN_EMAIL',
+    'VITE_ADMIN_EMAIL',
+    'FIREBASE_PROJECT_ID',
+    'VITE_FIREBASE_PROJECT_ID',
+    'FIREBASE_TENANT_ID',
+    'TRUST_PROXY',
+    'RESEND_API_KEY',
+    'EMAIL_FROM',
+    'BOOKING_ALERT_EMAIL',
+    'ALLOWED_ORIGINS',
+    'APP_URL',
+    'SMTP_HOST',
+    'SMTP_PORT',
+    'SMTP_SECURE',
+    'SMTP_USER',
+    'SMTP_PASS',
+    'ADMIN_2FA_SECRET',
+  ]) {
+    if (!process.env[key] && serverEnv[key]) {
+      process.env[key] = serverEnv[key]
+    }
+  }
   const configuredUrl = env.VITE_SITE_URL?.trim()
-  const origin = configuredUrl ? new URL(configuredUrl).origin : ''
+  let origin = ''
+  if (configuredUrl) {
+    try {
+      origin = new URL(configuredUrl).origin
+    } catch {
+      origin = ''
+    }
+  }
+  const admin2faMiddleware = createAdmin2faMiddleware()
+  const bookingAlertMiddleware = createBookingAlertMiddleware()
   return {
+    server: {
+      host: '0.0.0.0',
+      port: 3000,
+      allowedHosts: true,
+      cors: false,
+    },
+    preview: {
+      host: '0.0.0.0',
+      port: 3000,
+      allowedHosts: true,
+      cors: false,
+    },
     plugins: [react(), tailwindcss(), {
+      name: 'zenvora-admin-2fa-api',
+      configureServer(server) {
+        server.middlewares.use((req, res, next) => {
+          void admin2faMiddleware(req, res, () => {
+            void bookingAlertMiddleware(req, res, next)
+          })
+        })
+      },
+      configurePreviewServer(server) {
+        server.middlewares.use((req, res, next) => {
+          void admin2faMiddleware(req, res, () => {
+            void bookingAlertMiddleware(req, res, next)
+          })
+        })
+      },
+    }, {
       name: 'zenvora-social-metadata',
       transformIndexHtml(html) {
         const result = html.replaceAll('__SITE_URL__', origin)

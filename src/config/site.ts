@@ -3,7 +3,7 @@ export const site = {
   tagline: 'Private Day Tours & River Safaris in Sri Lanka',
   whatsappNumber: '+94 71 462 8954',
   whatsappUrl: 'https://wa.me/94714628954',
-  email: 'hello@zenvoratours.com', // Replace with your live business email.
+  email: 'zenvoratourskalutara@gmail.com', // Business contact & booking alerts email.
   logo: '/images/zenvora-badge.webp',
   getYourGuideUrl: null as string | null, // Add your actual Zenvora supplier/listing URL.
   currency: 'USD',

@@ -1,0 +1,293 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_-]+$');
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerified() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isBootstrappedAdmin() {
+      return isVerified() && request.auth.token.email == 'pavanwish2002@gmail.com';
+    }
+
+    function isAdmin() {
+      return isBootstrappedAdmin() || (
+        isVerified() && exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
+    }
+
+    function isStr(val, minLen, maxLen) {
+      return val is string && val.size() >= minLen && val.size() <= maxLen;
+    }
+
+    function isValidImageUrl(val) {
+      return isStr(val, 1, 1500) && (
+        val.matches('^https://.*') ||
+        (val.size() <= 500 && val.matches('^/[^/].*'))
+      );
+    }
+
+    function isValidOptionalUrl(val) {
+      return val == null || (
+        val is string && val.size() <= 500 && (val.size() == 0 || val.matches('^https://.*'))
+      );
+    }
+
+    function isValidStrList(val, maxItems) {
+      return val is list && val.size() <= maxItems && (val.size() == 0 || val[0] is string);
+    }
+
+    function isValidMapList(val, maxItems, requiredFirst) {
+      return val is list && val.size() <= maxItems && (val.size() == 0 ? !requiredFirst : val[0] is map);
+    }
+
+    function isValidAdminUser(d) {
+      return d.keys().hasAll(['email', 'role', 'createdAt']) &&
+        d.keys().hasOnly(['email', 'displayName', 'role', 'createdAt']) &&
+        isStr(d.email, 3, 160) &&
+        (!('displayName' in d) || isStr(d.displayName, 0, 120)) &&
+        d.role == 'admin' &&
+        d.createdAt is timestamp;
+    }
+
+    function isValidHeroSlide(d) {
+      return d.keys().hasAll(['name', 'location', 'caption', 'alt', 'imageUrl', 'position', 'order', 'active', 'createdAt', 'updatedAt']) &&
+        d.keys().hasOnly(['name', 'location', 'caption', 'alt', 'imageUrl', 'position', 'order', 'active', 'createdAt', 'updatedAt']) &&
+        isStr(d.name, 1, 80) &&
+        isStr(d.location, 1, 80) &&
+        isStr(d.caption, 1, 120) &&
+        isStr(d.alt, 1, 240) &&
+        isValidImageUrl(d.imageUrl) &&
+        isStr(d.position, 1, 40) &&
+        d.order is number && d.order >= 0 && d.order <= 999 &&
+        d.active is bool &&
+        d.createdAt is timestamp &&
+        d.updatedAt is timestamp;
+    }
+
+    function isValidTour(d) {
+      return d.keys().hasAll([
+          'name', 'shortName', 'category', 'location', 'image', 'imageAlt',
+          'gallery', 'badge', 'duration', 'durationNote', 'description', 'introduction',
+          'highlights', 'itinerary', 'inclusions', 'exclusions', 'beforeYouGo', 'options',
+          'order', 'active', 'createdAt', 'updatedAt'
+        ]) &&
+        d.keys().hasOnly([
+          'name', 'shortName', 'category', 'location', 'imageLabel', 'image', 'imageAlt', 'imagePosition',
+          'gallery', 'badge', 'duration', 'durationNote', 'description', 'introduction',
+          'highlights', 'itinerary', 'inclusions', 'exclusions', 'beforeYouGo', 'options',
+          'getYourGuideUrl', 'minGuests', 'maxGuests', 'order', 'active', 'createdAt', 'updatedAt'
+        ]) &&
+        isStr(d.name, 2, 140) &&
+        isStr(d.shortName, 2, 80) &&
+        d.category in ['Culture & heritage', 'Hills & adventure', 'Nature & wildlife'] &&
+        isStr(d.location, 2, 100) &&
+        (!('imageLabel' in d) || isStr(d.imageLabel, 0, 80)) &&
+        isValidImageUrl(d.image) &&
+        isStr(d.imageAlt, 1, 240) &&
+        (!('imagePosition' in d) || isStr(d.imagePosition, 0, 40)) &&
+        isValidMapList(d.gallery, 12, false) &&
+        isStr(d.badge, 1, 60) &&
+        isStr(d.duration, 1, 60) &&
+        isStr(d.durationNote, 0, 300) &&
+        isStr(d.description, 5, 400) &&
+        isStr(d.introduction, 5, 1500) &&
+        isValidStrList(d.highlights, 12) &&
+        isValidMapList(d.itinerary, 15, false) &&
+        isValidStrList(d.inclusions, 15) &&
+        isValidStrList(d.exclusions, 15) &&
+        isValidStrList(d.beforeYouGo, 15) &&
+        isValidMapList(d.options, 50, true) &&
+        (!('getYourGuideUrl' in d) || isValidOptionalUrl(d.getYourGuideUrl)) &&
+        (!('minGuests' in d) || (d.minGuests is number && d.minGuests >= 1 && d.minGuests <= 8)) &&
+        (!('maxGuests' in d) || (d.maxGuests is number && d.maxGuests >= 1 && d.maxGuests <= 8)) &&
+        (!('minGuests' in d) || !('maxGuests' in d) || d.maxGuests >= d.minGuests) &&
+        d.order is number && d.order >= 0 && d.order <= 999 &&
+        d.active is bool &&
+        d.createdAt is timestamp &&
+        d.updatedAt is timestamp;
+    }
+
+    function isValidUserProfile(d) {
+      return d.keys().hasAll([
+          'email', 'fullName', 'phone', 'photoUrl', 'country',
+          'preferredPickupArea', 'defaultHotel', 'defaultGuests',
+          'travelStyle', 'dietaryNotes', 'accessibilityNotes',
+          'preferredContact', 'notifyBookingUpdates', 'notifyOffers',
+          'createdAt', 'updatedAt'
+        ]) &&
+        d.keys().hasOnly([
+          'email', 'fullName', 'phone', 'photoUrl', 'country',
+          'preferredPickupArea', 'defaultHotel', 'defaultGuests',
+          'travelStyle', 'dietaryNotes', 'accessibilityNotes',
+          'preferredContact', 'notifyBookingUpdates', 'notifyOffers',
+          'createdAt', 'updatedAt'
+        ]) &&
+        isStr(d.email, 0, 160) &&
+        isStr(d.fullName, 0, 120) &&
+        isStr(d.phone, 0, 40) &&
+        (d.photoUrl is string && (d.photoUrl.size() == 0 || isValidImageUrl(d.photoUrl))) &&
+        isStr(d.country, 0, 80) &&
+        isStr(d.preferredPickupArea, 0, 100) &&
+        isStr(d.defaultHotel, 0, 140) &&
+        d.defaultGuests is number && d.defaultGuests >= 1 && d.defaultGuests <= 8 &&
+        d.travelStyle in ['Relaxed', 'Balanced', 'Adventure', 'Culture & heritage', 'Family'] &&
+        isStr(d.dietaryNotes, 0, 600) &&
+        isStr(d.accessibilityNotes, 0, 600) &&
+        d.preferredContact in ['whatsapp', 'email', 'phone'] &&
+        d.notifyBookingUpdates is bool &&
+        d.notifyOffers is bool &&
+        d.createdAt is timestamp &&
+        d.updatedAt is timestamp;
+    }
+
+    function isValidBooking(d) {
+      return d.keys().hasAll([
+          'reference', 'tourId', 'tourName', 'optionId', 'optionLabel',
+          'date', 'guests', 'guestName', 'guestEmail', 'guestPhone',
+          'notes', 'status', 'createdAt', 'updatedAt'
+        ]) &&
+        d.keys().hasOnly([
+          'reference', 'userId', 'tourId', 'tourName', 'optionId', 'optionLabel', 'unitPrice',
+          'date', 'guests', 'guestName', 'guestEmail', 'guestPhone',
+          'notes', 'status', 'adminNote', 'createdAt', 'updatedAt'
+        ]) &&
+        isStr(d.reference, 4, 24) && d.reference.matches('^[A-Z0-9-]+$') &&
+        (!('userId' in d) || isValidId(d.userId)) &&
+        isValidId(d.tourId) &&
+        isStr(d.tourName, 1, 140) &&
+        isStr(d.optionId, 1, 128) &&
+        isStr(d.optionLabel, 1, 120) &&
+        (!('unitPrice' in d) || d.unitPrice == null || (d.unitPrice is number && d.unitPrice >= 0 && d.unitPrice <= 100000)) &&
+        isStr(d.date, 0, 20) &&
+        d.guests is number && d.guests >= 1 && d.guests <= 8 &&
+        isStr(d.guestName, 1, 120) &&
+        isStr(d.guestEmail, 0, 160) &&
+        isStr(d.guestPhone, 5, 40) &&
+        isStr(d.notes, 0, 1500) &&
+        d.status in ['pending', 'confirmed', 'completed', 'cancelled'] &&
+        (!('adminNote' in d) || isStr(d.adminNote, 0, 1000)) &&
+        d.createdAt is timestamp &&
+        d.updatedAt is timestamp;
+    }
+
+    function isValidBookingLock(d) {
+      return d.keys().hasAll(['tourId', 'bookingId', 'status', 'createdAt', 'updatedAt']) &&
+        d.keys().hasOnly(['tourId', 'bookingId', 'status', 'createdAt', 'updatedAt']) &&
+        isValidId(d.tourId) &&
+        isValidId(d.bookingId) &&
+        d.status == 'active' &&
+        d.createdAt is timestamp &&
+        d.updatedAt is timestamp;
+    }
+
+    match /admins/{adminId} {
+      allow get: if isVerified() && isValidId(adminId) && (request.auth.uid == adminId || isBootstrappedAdmin());
+      allow list: if isBootstrappedAdmin();
+      allow create: if isBootstrappedAdmin() && isValidId(adminId) && isValidAdminUser(request.resource.data) && request.resource.data.createdAt == request.time;
+      allow update: if isBootstrappedAdmin() && isValidId(adminId) && isValidAdminUser(request.resource.data) && request.resource.data.createdAt == resource.data.createdAt && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['email', 'displayName']);
+      allow delete: if isBootstrappedAdmin() && isValidId(adminId);
+    }
+
+    match /heroSlides/{slideId} {
+      allow get: if isValidId(slideId) && (resource.data.active == true || isAdmin());
+      allow list: if resource.data.active == true || isAdmin();
+      allow create: if isAdmin() && isValidId(slideId) && isValidHeroSlide(request.resource.data) && request.resource.data.createdAt == request.time && request.resource.data.updatedAt == request.time;
+      allow update: if isAdmin() && isValidId(slideId) && isValidHeroSlide(request.resource.data) && request.resource.data.createdAt == resource.data.createdAt && request.resource.data.updatedAt == request.time;
+      allow delete: if isAdmin() && isValidId(slideId);
+    }
+
+    match /tours/{tourId} {
+      allow get: if isValidId(tourId) && (resource.data.active == true || isAdmin());
+      allow list: if resource.data.active == true || isAdmin();
+      allow create: if isAdmin() && isValidId(tourId) && isValidTour(request.resource.data) && request.resource.data.createdAt == request.time && request.resource.data.updatedAt == request.time;
+      allow update: if isAdmin() && isValidId(tourId) && isValidTour(request.resource.data) && request.resource.data.createdAt == resource.data.createdAt && request.resource.data.updatedAt == request.time;
+      allow delete: if isAdmin() && isValidId(tourId);
+    }
+
+    match /users/{userId} {
+      allow get: if isSignedIn() && isValidId(userId) && (request.auth.uid == userId || isAdmin());
+      allow list: if isAdmin();
+      allow create: if isSignedIn() && isValidId(userId) && request.auth.uid == userId &&
+        isValidUserProfile(request.resource.data) &&
+        request.resource.data.createdAt == request.time &&
+        request.resource.data.updatedAt == request.time;
+      allow update: if isSignedIn() && isValidId(userId) && request.auth.uid == userId &&
+        isValidUserProfile(request.resource.data) &&
+        request.resource.data.createdAt == resource.data.createdAt &&
+        request.resource.data.updatedAt == request.time;
+      allow delete: if isSignedIn() && isValidId(userId) && request.auth.uid == userId;
+    }
+
+    match /bookings/{bookingId} {
+      allow get: if isValidId(bookingId) && (
+        isAdmin() ||
+        (isSignedIn() && 'userId' in resource.data && resource.data.userId == request.auth.uid)
+      );
+      allow list: if isAdmin() || (isSignedIn() && resource.data.userId == request.auth.uid);
+      allow create: if isValidId(bookingId) &&
+        isValidBooking(request.resource.data) &&
+        (!('userId' in request.resource.data) || (isSignedIn() && request.resource.data.userId == request.auth.uid)) &&
+        request.resource.data.status == 'pending' &&
+        !('adminNote' in request.resource.data) &&
+        request.resource.data.createdAt == request.time &&
+        request.resource.data.updatedAt == request.time;
+      allow update: if isAdmin() && isValidId(bookingId) &&
+        isValidBooking(request.resource.data) &&
+        request.resource.data.createdAt == resource.data.createdAt &&
+        request.resource.data.tourId == resource.data.tourId &&
+        request.resource.data.reference == resource.data.reference &&
+        request.resource.data.updatedAt == request.time &&
+        request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'adminNote', 'date', 'guests', 'notes', 'updatedAt']);
+      allow delete: if isAdmin() && isValidId(bookingId);
+    }
+
+    match /bookingLocks/{lockId} {
+      allow get: if isValidId(lockId);
+      allow list: if isAdmin();
+      allow create: if isValidId(lockId) &&
+        isValidBookingLock(request.resource.data) &&
+        request.resource.data.createdAt == request.time &&
+        request.resource.data.updatedAt == request.time &&
+        !exists(/databases/$(database)/documents/bookingLocks/$(lockId)) &&
+        (
+          isAdmin() || (
+            !exists(/databases/$(database)/documents/bookings/$(request.resource.data.bookingId)) &&
+            existsAfter(/databases/$(database)/documents/bookings/$(request.resource.data.bookingId)) &&
+            getAfter(/databases/$(database)/documents/bookings/$(request.resource.data.bookingId)).data.tourId == request.resource.data.tourId &&
+            getAfter(/databases/$(database)/documents/bookings/$(request.resource.data.bookingId)).data.status == 'pending' &&
+            getAfter(/databases/$(database)/documents/bookings/$(request.resource.data.bookingId)).data.createdAt == request.time
+          )
+        );
+      allow update: if isAdmin() && isValidId(lockId) &&
+        isValidBookingLock(request.resource.data) &&
+        request.resource.data.createdAt == resource.data.createdAt &&
+        request.resource.data.tourId == resource.data.tourId &&
+        request.resource.data.updatedAt == request.time &&
+        request.resource.data.diff(resource.data).affectedKeys().hasOnly(['bookingId', 'updatedAt']);
+      allow delete: if isAdmin() && isValidId(lockId);
+    }
+
+    match /siteSettings/{settingId} {
+      allow get: if isValidId(settingId) && settingId == 'media';
+      allow create, update: if isAdmin() && settingId == 'media' &&
+        request.resource.data.keys().hasAll(['storyImageUrl', 'updatedAt']) &&
+        request.resource.data.keys().hasOnly(['storyImageUrl', 'storyImageAlt', 'updatedAt']) &&
+        isValidImageUrl(request.resource.data.storyImageUrl) &&
+        (!('storyImageAlt' in request.resource.data) || isStr(request.resource.data.storyImageAlt, 0, 240)) &&
+        request.resource.data.updatedAt == request.time;
+      allow delete: if isAdmin() && settingId == 'media';
+    }
+  }
+}

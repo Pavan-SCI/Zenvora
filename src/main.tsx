@@ -7,5 +7,13 @@ import './styles.css'
 import './tour-page.css'
 import './cinematic.css'
 import './scroll-effects.css'
+import './admin.css'
+import './account.css'
 
-createRoot(document.getElementById('root')!).render(<StrictMode><BrowserRouter><App /></BrowserRouter></StrictMode>)
+createRoot(document.getElementById('root')!).render(
+  <StrictMode>
+    <BrowserRouter>
+      <App />
+    </BrowserRouter>
+  </StrictMode>
+)

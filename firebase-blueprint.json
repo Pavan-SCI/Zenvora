@@ -1,0 +1,426 @@
+{
+  "entities": {
+    "AdminUser": {
+      "title": "AdminUser",
+      "description": "Authorized administrator account granting write access to hero slides, tours, and customer bookings.",
+      "type": "object",
+      "properties": {
+        "email": {
+          "type": "string",
+          "format": "email",
+          "maxLength": 160,
+          "description": "Verified Google account email address of the admin."
+        },
+        "displayName": {
+          "type": "string",
+          "maxLength": 120,
+          "description": "Display name of the administrator."
+        },
+        "role": {
+          "type": "string",
+          "enum": ["admin"],
+          "description": "Assigned role."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when admin access was granted."
+        }
+      },
+      "required": ["email", "role", "createdAt"]
+    },
+    "HeroSlide": {
+      "title": "HeroSlide",
+      "description": "A photograph and editorial caption displayed in the homepage hero slideshow.",
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80,
+          "description": "Short destination name used for slide controls and accessibility."
+        },
+        "location": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80,
+          "description": "Display location label such as ELLA, SRI LANKA."
+        },
+        "caption": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120,
+          "description": "Quiet editorial caption shown beneath the hero headline."
+        },
+        "alt": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 240,
+          "description": "Accessible alternative text describing the photograph."
+        },
+        "imageUrl": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 1000,
+          "description": "Public HTTPS URL or relative local image path (/images/...)."
+        },
+        "position": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40,
+          "description": "CSS object-position value such as 66% 52%."
+        },
+        "order": {
+          "type": "number",
+          "description": "Sort order in the hero slideshow (0..999)."
+        },
+        "active": {
+          "type": "boolean",
+          "description": "Whether the slide is published on the public homepage."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when slide was created."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when slide was last updated."
+        }
+      },
+      "required": ["name", "location", "caption", "alt", "imageUrl", "position", "order", "active", "createdAt", "updatedAt"]
+    },
+    "Tour": {
+      "title": "Tour",
+      "description": "A private Sri Lanka tour or river safari experience managed by admins and booked by travelers.",
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 140,
+          "description": "Full tour page headline."
+        },
+        "shortName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 80,
+          "description": "Concise card title."
+        },
+        "category": {
+          "type": "string",
+          "enum": ["Culture & heritage", "Hills & adventure", "Nature & wildlife"],
+          "description": "Experience category."
+        },
+        "location": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 100,
+          "description": "Pickup region label."
+        },
+        "imageLabel": {
+          "type": "string",
+          "maxLength": 80,
+          "description": "Short location overlay displayed on the tour card image."
+        },
+        "image": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 1000,
+          "description": "Primary HTTPS URL or local image path."
+        },
+        "imageAlt": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 240,
+          "description": "Alt text for primary tour image."
+        },
+        "imagePosition": {
+          "type": "string",
+          "maxLength": 40,
+          "description": "CSS object-position for card photo crop."
+        },
+        "gallery": {
+          "type": "array",
+          "description": "Up to 8 gallery photo items ({ src, alt, caption })."
+        },
+        "badge": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 60,
+          "description": "Short editorial kicker shown beside category."
+        },
+        "duration": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 60,
+          "description": "Display duration such as Full day."
+        },
+        "durationNote": {
+          "type": "string",
+          "maxLength": 300,
+          "description": "Additional timing explanation."
+        },
+        "description": {
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 400,
+          "description": "Card summary description."
+        },
+        "introduction": {
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 1500,
+          "description": "Full tour detail introduction."
+        },
+        "highlights": {
+          "type": "array",
+          "description": "Up to 12 highlight bullet strings."
+        },
+        "itinerary": {
+          "type": "array",
+          "description": "Up to 15 itinerary stop objects."
+        },
+        "inclusions": {
+          "type": "array",
+          "description": "Up to 15 inclusion strings."
+        },
+        "exclusions": {
+          "type": "array",
+          "description": "Up to 15 exclusion strings."
+        },
+        "beforeYouGo": {
+          "type": "array",
+          "description": "Up to 15 traveler preparation note strings."
+        },
+        "options": {
+          "type": "array",
+          "description": "1 to 50 pickup location and price objects."
+        },
+        "getYourGuideUrl": {
+          "type": "string",
+          "maxLength": 500,
+          "description": "Optional external GetYourGuide listing URL."
+        },
+        "minGuests": {
+          "type": "number",
+          "description": "Minimum passengers allowed for the tour (1..8)."
+        },
+        "maxGuests": {
+          "type": "number",
+          "description": "Maximum passengers allowed for the tour (1..8)."
+        },
+        "order": {
+          "type": "number",
+          "description": "Display order in listings (0..999)."
+        },
+        "active": {
+          "type": "boolean",
+          "description": "Whether the tour is visible to guests."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when tour was created."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when tour was last updated."
+        }
+      },
+      "required": ["name", "shortName", "category", "location", "image", "imageAlt", "gallery", "badge", "duration", "durationNote", "description", "introduction", "highlights", "itinerary", "inclusions", "exclusions", "beforeYouGo", "options", "order", "active", "createdAt", "updatedAt"]
+    },
+    "Booking": {
+      "title": "Booking",
+      "description": "A customer booking request submitted for a private tour. Contains PII — readable only by the booking owner or admins.",
+      "type": "object",
+      "properties": {
+        "reference": {
+          "type": "string",
+          "minLength": 4,
+          "maxLength": 24,
+          "pattern": "^[A-Z0-9\\-]+$",
+          "description": "Human-readable booking reference code."
+        },
+        "userId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Firebase Auth UID of the customer when signed in during booking."
+        },
+        "tourId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "ID of the requested tour."
+        },
+        "tourName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 140,
+          "description": "Snapshot title of the booked tour."
+        },
+        "optionId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "description": "Selected option ID."
+        },
+        "optionLabel": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120,
+          "description": "Snapshot label of the selected option."
+        },
+        "unitPrice": {
+          "type": "number",
+          "description": "Quoted unit price in USD if listed, or null for custom quotes."
+        },
+        "date": {
+          "type": "string",
+          "maxLength": 20,
+          "description": "Preferred travel date (YYYY-MM-DD or empty if flexible)."
+        },
+        "guests": {
+          "type": "number",
+          "description": "Number of travelers (1..8)."
+        },
+        "guestName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120,
+          "description": "Primary traveler full name (PII)."
+        },
+        "guestEmail": {
+          "type": "string",
+          "maxLength": 160,
+          "description": "Traveler email address (PII)."
+        },
+        "guestPhone": {
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 40,
+          "description": "Traveler WhatsApp or phone number (PII)."
+        },
+        "notes": {
+          "type": "string",
+          "maxLength": 1500,
+          "description": "Optional pickup hotel or special requests."
+        },
+        "status": {
+          "type": "string",
+          "enum": ["pending", "confirmed", "completed", "cancelled"],
+          "description": "Lifecycle status of the booking."
+        },
+        "adminNote": {
+          "type": "string",
+          "maxLength": 1000,
+          "description": "Internal admin note."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when booking was created."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when booking was last updated."
+        }
+      },
+      "required": ["reference", "tourId", "tourName", "optionId", "optionLabel", "date", "guests", "guestName", "guestEmail", "guestPhone", "notes", "status", "createdAt", "updatedAt"]
+    },
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Customer profile, travel preferences, and contact settings used to auto-fill booking requests.",
+      "type": "object",
+      "properties": {
+        "email": { "type": "string", "maxLength": 160 },
+        "fullName": { "type": "string", "maxLength": 120 },
+        "phone": { "type": "string", "maxLength": 40 },
+        "photoUrl": { "type": "string", "maxLength": 1500 },
+        "country": { "type": "string", "maxLength": 80 },
+        "preferredPickupArea": { "type": "string", "maxLength": 100 },
+        "defaultHotel": { "type": "string", "maxLength": 140 },
+        "defaultGuests": { "type": "number" },
+        "travelStyle": {
+          "type": "string",
+          "enum": ["Relaxed", "Balanced", "Adventure", "Culture & heritage", "Family"]
+        },
+        "dietaryNotes": { "type": "string", "maxLength": 600 },
+        "accessibilityNotes": { "type": "string", "maxLength": 600 },
+        "preferredContact": {
+          "type": "string",
+          "enum": ["whatsapp", "email", "phone"]
+        },
+        "notifyBookingUpdates": { "type": "boolean" },
+        "notifyOffers": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "email", "fullName", "phone", "photoUrl", "country",
+        "preferredPickupArea", "defaultHotel", "defaultGuests",
+        "travelStyle", "dietaryNotes", "accessibilityNotes",
+        "preferredContact", "notifyBookingUpdates", "notifyOffers",
+        "createdAt", "updatedAt"
+      ]
+    },
+    "BookingLock": {
+      "title": "BookingLock",
+      "description": "Non-PII active lock document keyed by SHA-256(email + tourId) that prevents duplicate active tour bookings until the admin marks the earlier booking completed or cancelled.",
+      "type": "object",
+      "properties": {
+        "tourId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "bookingId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "status": {
+          "type": "string",
+          "enum": ["active"]
+        },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["tourId", "bookingId", "status", "createdAt", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/admins/{adminId}": {
+      "schema": { "$ref": "#/entities/AdminUser" },
+      "description": "Trusted administrator roster documents used for RBAC checks."
+    },
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Customer profile and travel settings. Owner read/write/delete; admin read-only."
+    },
+    "/heroSlides/{slideId}": {
+      "schema": { "$ref": "#/entities/HeroSlide" },
+      "description": "Homepage hero slideshow photos and captions. Publicly readable when active; admin-writable."
+    },
+    "/tours/{tourId}": {
+      "schema": { "$ref": "#/entities/Tour" },
+      "description": "Private Sri Lanka tour catalog. Publicly readable when active; admin-writable."
+    },
+    "/bookings/{bookingId}": {
+      "schema": { "$ref": "#/entities/Booking" },
+      "description": "Customer tour booking requests (PII). Public create with strict pending validation; owner can read own bookings; admin full access."
+    },
+    "/bookingLocks/{lockId}": {
+      "schema": { "$ref": "#/entities/BookingLock" },
+      "description": "Non-PII per-(email, tour) active booking lock created atomically with a pending booking and removed only by admins upon completion or cancellation."
+    }
+  }
+}

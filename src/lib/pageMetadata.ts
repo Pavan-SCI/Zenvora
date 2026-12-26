@@ -24,6 +24,24 @@ export function tourMetadata(tour: Tour) {
 
 export function pageMetadata(pathname: string) {
   if (pathname === '/') return homeMetadata
+  if (pathname.startsWith('/account')) {
+    return {
+      ...homeMetadata,
+      title: `My Account & Bookings | ${site.name}`,
+      description: 'Sign in to view your Sri Lanka tour bookings, check confirmation status, and manage your travel profile.',
+      path: '/account',
+      found: false,
+    }
+  }
+  if (pathname.startsWith('/zenvora-desk')) {
+    return {
+      ...homeMetadata,
+      title: `Admin Studio | ${site.name}`,
+      description: 'Manage Zenvora tours, hero slides, and booking requests.',
+      path: '/zenvora-desk',
+      found: false,
+    }
+  }
   const match = /^\/tours\/([^/]+)\/?$/.exec(pathname)
   const tour = tours.find(item => item.id === match?.[1])
   return tour ? tourMetadata(tour) : {

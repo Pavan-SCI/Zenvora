@@ -9,7 +9,7 @@ export const tours: Tour[] = [
     name: 'Kandy: Temples, Tea & Timeless Traditions',
     shortName: 'The heart of Kandy',
     category: 'Culture & heritage',
-    location: 'Kandy',
+    location: 'Kandy town & nearby',
     image: site.images.kandy,
     imageAlt: 'Traditional architecture at the Temple of the Sacred Tooth Relic in Kandy',
     gallery: [
@@ -23,7 +23,7 @@ export const tours: Tour[] = [
     introduction: 'Spend a day getting to know Kandy at your own pace. From the Temple of the Sacred Tooth Relic to the leafy avenues of Peradeniya, this private experience brings the city’s traditions, scenery and everyday warmth together. Choose transport only or add attraction tickets, lunch and a cultural show.',
     highlights: ['Visit the Temple of the Sacred Tooth Relic', 'Wander the Royal Botanical Gardens in Peradeniya', 'Sip Ceylon tea at New Giragama Tea Factory', 'Take in Kandy from Arthur’s Seat and Bahirawakanda', 'Choose a Kandyan dance show and an Oak Ray lunch'],
     itinerary: [
-      { title: 'A warm welcome at your hotel', description: 'Pickup from your Kandy City Center hotel. Meet your English-speaking driver and talk through the day.' },
+      { title: 'A warm welcome at your hotel', description: 'Pickup from your hotel in Kandy City Center, Kandy Lake, Peradeniya, Katugastota, or nearby hills. Meet your English-speaking driver and talk through the day.' },
       { title: 'Temple of the Sacred Tooth Relic', description: 'Explore Sri Dalada Maligawa, one of Kandy’s most treasured places of worship.' },
       { title: 'Royal Botanical Gardens', description: 'Stroll through the gardens at Peradeniya, with time to enjoy their leafy avenues.' },
       { title: 'Ceylon tea & a local lunch', description: 'Stop at New Giragama Tea Factory. Take a lunch break at Oak Ray Restaurant; lunch is included in the all-inclusive option.' },
@@ -31,12 +31,12 @@ export const tours: Tour[] = [
       { title: 'Canbuy Gem Museum', description: 'Add a gem museum visit if it interests you. Let us know if you would prefer to skip it.', optional: true },
       { title: 'An evening of Kandyan dance', description: 'Finish with a cultural dance show, included in the all-inclusive option, before returning to your hotel.', optional: true },
     ],
-    inclusions: ['Private air-conditioned transport', 'English-speaking driver', 'Fuel and parking', 'Kandy City Center hotel pickup and drop-off'],
+    inclusions: ['Private air-conditioned transport', 'English-speaking driver', 'Fuel and parking', 'Kandy town & nearby hotel pickup and drop-off'],
     exclusions: ['Entrance tickets and dance show admission', 'Lunch at Oak Ray Restaurant', 'Snacks and beverages', 'Personal expenses and optional gratuities'],
     beforeYouGo: ['At temples, cover your shoulders and knees and remove your shoes when required.', 'Bring comfortable walking shoes, water and sun protection.', 'Your English-speaking driver manages transfers, timing and local tips; they are not a licensed monument guide inside ticketed attractions.', 'The transport-only rate requires at least 2 participants. Extra stops and any additional costs are agreed before confirming.', 'Stop order and timing may change with traffic, weather and attraction access.'],
     options: [
-      { id: 'kandy-base', label: 'Transport only', price: 24, priceUnit: 'person', pickup: 'Kandy City Center hotels', minGuests: 2, description: 'Your private transport and driver. Choose and pay for the attractions and meals you want.' },
-      { id: 'kandy-inclusive', label: 'Tickets, lunch & dance show', price: 65, priceUnit: 'person', pickup: 'Kandy City Center hotels', minGuests: 2, description: 'A fuller day with the itinerary’s standard attraction tickets, Oak Ray lunch and Kandyan dance show. We confirm the final included tickets with your quote.', extraInclusions: ['Standard attraction tickets, as confirmed in your quote', 'Lunch at Oak Ray Restaurant', 'Kandyan cultural dance show admission'], exclusions: ['Snacks and beverages outside the included lunch', 'Optional extras not confirmed in your quote', 'Personal expenses and optional gratuities'] },
+      { id: 'kandy-base', label: 'Transport only', price: 24, priceUnit: 'person', pickup: 'Kandy town & nearby hotels (Lake, Peradeniya, Katugastota)', minGuests: 2, description: 'Your private transport and driver. Choose and pay for the attractions and meals you want.' },
+      { id: 'kandy-inclusive', label: 'Tickets, lunch & dance show', price: 65, priceUnit: 'person', pickup: 'Kandy town & nearby hotels (Lake, Peradeniya, Katugastota)', minGuests: 2, description: 'A fuller day with the itinerary’s standard attraction tickets, Oak Ray lunch and Kandyan dance show. We confirm the final included tickets with your quote.', extraInclusions: ['Standard attraction tickets, as confirmed in your quote', 'Lunch at Oak Ray Restaurant', 'Kandyan cultural dance show admission'], exclusions: ['Snacks and beverages outside the included lunch', 'Optional extras not confirmed in your quote', 'Personal expenses and optional gratuities'] },
     ],
   },
   {
@@ -44,7 +44,7 @@ export const tours: Tour[] = [
     name: 'Ella: A Little Escape to the Hills',
     shortName: 'A little escape to Ella',
     category: 'Hills & adventure',
-    location: 'Bentota · Kalutara · Colombo',
+    location: 'Colombo to Ahungalla (Galle Road)',
     image: site.images.hero,
     imageAlt: 'The Nine Arch Bridge curving through green tea-covered hills in Ella',
     gallery: [
@@ -58,7 +58,7 @@ export const tours: Tour[] = [
     introduction: 'Trade the coast for cool hill-country air on a private day trip to Ella. Wander to the Nine Arch Bridge, enjoy the views from Little Adam’s Peak and stop at Ravana Waterfall. There is room for a tea factory visit, with optional adventures available if you would like to make the day your own.',
     highlights: ['Find your favourite angle of the Nine Arch Bridge', 'Walk to the views at Little Adam’s Peak', 'Pause at Ravana Waterfall', 'Discover how Ceylon tea is made', 'Choose optional Flying Ravana zipline or Ravana Pool Club time'],
     itinerary: [
-      { title: 'From your hotel to the hill country', description: 'An early pickup from Bentota, Kalutara or Colombo. Settle in for a scenic private journey with comfort stops.' },
+      { title: 'From your hotel to the hill country', description: 'An early pickup from any hotel along Galle Road between Colombo and Ahungalla (incl. Mount Lavinia, Panadura, Wadduwa, Kalutara, Beruwala, Bentota, Induruwa, Kosgoda, Balapitiya & Ahungalla).' },
       { title: 'Ravana Waterfall', description: 'Pause for photos of one of Ella’s best-known waterfalls.' },
       { title: 'Nine Arch Bridge', description: 'Walk to the famous bridge and take in the green valley. A local tuk-tuk transfer, if preferred, costs extra. Train sightings are not guaranteed.' },
       { title: 'Little Adam’s Peak', description: 'Take the walking route up for hill-country views. Comfortable footwear and a reasonable level of fitness are helpful.' },
@@ -69,9 +69,9 @@ export const tours: Tour[] = [
     exclusions: ['Attraction entrance tickets', 'Flying Ravana Mega Zipline fees', 'Ravana Pool Club admission, food and drinks', 'Local tuk-tuk transfers at Nine Arch Bridge', 'Lunch, snacks and beverages'],
     beforeYouGo: ['This is a long day from the coast. We agree your departure time and realistic route before confirming.', 'Bring comfortable walking shoes, water, sun protection and a light rain layer.', 'The walk to Little Adam’s Peak includes steps and uneven ground.', 'Zipline and pool club visits are optional extras with their own charges and availability.', 'Listed rates are starting prices, not a calculated group total. We confirm the price for your pickup and party on WhatsApp.', 'Sightings of trains and clear mountain views depend on local conditions.'],
     options: [
-      { id: 'ella-bentota', label: 'Pickup from Bentota', price: 106, priceUnit: 'starting rate', pickup: 'Bentota hotels', minGuests: 1, description: 'From $106. Tell us your party size and hotel so we can confirm your complete private tour quote.' },
-      { id: 'ella-kalutara', label: 'Pickup from Kalutara', price: 114, priceUnit: 'starting rate', pickup: 'Kalutara hotels', minGuests: 1, description: 'From $114. We confirm the final price and departure time for your party before you book.' },
-      { id: 'ella-colombo', label: 'Pickup from Colombo', price: null, priceUnit: 'starting rate', pickup: 'Colombo hotels', minGuests: 1, description: 'Request a personalised quote with your hotel, date and number of travellers.' },
+      { id: 'ella-bentota', label: 'Pickup from Bentota / Aluthgama / Induruwa / Ahungalla', price: 106, priceUnit: 'starting rate', pickup: 'Beruwala, Bentota, Induruwa, Kosgoda, Balapitiya & Ahungalla hotels', minGuests: 1, description: 'From $106. Tell us your hotel along the southern Galle Road corridor so we can confirm your exact private tour quote.' },
+      { id: 'ella-kalutara', label: 'Pickup from Wadduwa / Kalutara / Beruwala', price: 114, priceUnit: 'starting rate', pickup: 'Wadduwa, Kalutara & Beruwala hotels', minGuests: 1, description: 'From $114. We confirm the final price and departure time for your party before you book.' },
+      { id: 'ella-colombo', label: 'Pickup from Colombo / Mount Lavinia / Panadura', price: null, priceUnit: 'starting rate', pickup: 'Colombo, Dehiwala, Mount Lavinia, Moratuwa & Panadura hotels', minGuests: 1, description: 'Request a personalised quote with your hotel, date and number of travellers.' },
     ],
   },
   {
@@ -79,7 +79,7 @@ export const tours: Tour[] = [
     name: 'Bentota: A Slower Kind of River Safari',
     shortName: 'Into the mangroves',
     category: 'Nature & wildlife',
-    location: 'Bentota · Kalutara',
+    location: 'Colombo to Ahungalla (Galle Road)',
     image: site.images.river,
     imageAlt: 'Sunlit tropical palms and mangroves along a calm Sri Lankan river',
     gallery: [
@@ -91,9 +91,9 @@ export const tours: Tour[] = [
     durationNote: 'Boat route and duration are confirmed with your quote, based on river conditions and your plans.',
     description: 'Drift past tangled mangroves, listen for kingfishers and discover a quieter side of island life.',
     introduction: 'Slow down on the Bentota River. Glide past tropical greenery and mangrove-lined waterways while looking out for birds and other wildlife in their natural habitat. Share your preferred date and departure point, and we will help you plan a river experience that fits your day.',
-    highlights: ['Drift through scenic mangrove waterways', 'Look out for river birds and native wildlife', 'See a peaceful side of Bentota', 'Arrange your departure from Bentota or Kalutara'],
+    highlights: ['Drift through scenic mangrove waterways', 'Look out for river birds and native wildlife', 'See a peaceful side of Bentota', 'Arrange pickup from any hotel between Colombo and Ahungalla'],
     itinerary: [
-      { title: 'Meet by the river', description: 'Your meeting point and any requested hotel transfer are agreed before confirming.' },
+      { title: 'Meet by the river', description: 'Your meeting point and any requested hotel transfer along Galle Road (Colombo–Ahungalla) are agreed before confirming.' },
       { title: 'Into the mangroves', description: 'Set out by boat into the calm river landscape. The exact route depends on water and weather conditions.' },
       { title: 'Small moments in the wild', description: 'Look out for river birds and other wildlife among the palms and mangroves. Wildlife sightings are never guaranteed.' },
       { title: 'Back to the riverbank', description: 'Return to your agreed landing point, with onward transfer if included in your confirmed arrangement.' },
@@ -103,8 +103,8 @@ export const tours: Tour[] = [
     beforeYouGo: ['Bring a hat, sunscreen, insect repellent and protection for phones or cameras.', 'Wear your life jacket and follow the boat operator’s instructions.', 'Please observe wildlife from a distance. Do not feed or handle animals.', 'The route is subject to river and weather conditions. We confirm duration, inclusions and cost before booking.', 'Tell us about children, mobility needs or other requirements when you enquire.'],
     options: [
       // Set price to your current per-person rate when ready.
-      { id: 'river-bentota', label: 'Departing from Bentota', price: null, priceUnit: 'person', pickup: 'Bentota · exact meeting point confirmed on enquiry', minGuests: 1, description: 'Ask for your per-person river safari rate and available departure times.' },
-      { id: 'river-kalutara', label: 'Departing from Kalutara', price: null, priceUnit: 'person', pickup: 'Kalutara · transfer arrangements confirmed on enquiry', minGuests: 1, description: 'Tell us your hotel so we can quote the safari and any required transfer clearly.' },
+      { id: 'river-bentota', label: 'Departing from Aluthgama / Bentota / Induruwa', price: null, priceUnit: 'person', pickup: 'Bentota, Aluthgama, Induruwa & Kosgoda hotels', minGuests: 1, description: 'Ask for your per-person river safari rate and available departure times.' },
+      { id: 'river-kalutara', label: 'Hotel transfer along Colombo–Ahungalla', price: null, priceUnit: 'person', pickup: 'Any Galle Road hotel from Colombo to Ahungalla · transfer confirmed on enquiry', minGuests: 1, description: 'Tell us your hotel along Galle Road (Colombo to Ahungalla) so we can quote the safari and any required transfer clearly.' },
     ],
   },
 ]
