@@ -575,8 +575,16 @@ export async function submitBooking(input: {
   notes: string
   userId?: string | null
 }): Promise<{ id: string; reference: string }> {
+  const currentUser = auth.currentUser
+  if (!currentUser) {
+    throw new Error('Please sign in to place a booking.')
+  }
+  if (input.userId && input.userId.trim() && input.userId.trim() !== currentUser.uid) {
+    throw new Error('Booking account mismatch. Please refresh and try again.')
+  }
+
   const guestName = input.guestName.trim().slice(0, LIMITS.bookingGuestName)
-  const rawEmail = input.guestEmail.trim() || auth.currentUser?.email?.trim() || ''
+  const rawEmail = input.guestEmail.trim() || currentUser.email?.trim() || ''
   const guestEmail = normalizeBookingEmail(rawEmail)
   const guestPhone = input.guestPhone.trim().slice(0, LIMITS.bookingGuestPhoneMax)
   const notes = input.notes.trim().slice(0, LIMITS.bookingNotes)
@@ -592,7 +600,7 @@ export async function submitBooking(input: {
     tourId: input.tour.id,
     tourLabel: input.tour.shortName || input.tour.name,
     email: guestEmail,
-    userId: input.userId,
+    userId: currentUser.uid,
   })
   if (lockCheck.locked) {
     throw new Error(
@@ -628,9 +636,7 @@ export async function submitBooking(input: {
     updatedAt: serverTimestamp(),
   }
 
-  if (input.userId && input.userId.trim()) {
-    payload.userId = input.userId.trim().slice(0, LIMITS.id)
-  }
+  payload.userId = currentUser.uid.slice(0, LIMITS.id)
 
   try {
     if (lockCheck.rulesAvailable && lockCheck.lockId) {
@@ -650,20 +656,24 @@ export async function submitBooking(input: {
 
     recordLocalBookingLock(lockCheck.lockId, reference, String(payload.tourName))
     bookingSpamGuard.record()
-    void notifyBookingAlert({
-      reference,
-      bookingId: ref.id,
-      lockId: lockCheck.rulesAvailable && lockCheck.lockId ? lockCheck.lockId : undefined,
-      tourName: String(payload.tourName),
-      optionLabel: String(payload.optionLabel),
-      unitPrice: typeof payload.unitPrice === 'number' ? payload.unitPrice : null,
-      date: String(payload.date),
-      guests,
-      guestName,
-      guestEmail,
-      guestPhone,
-      notes,
-    })
+    const idToken = await currentUser.getIdToken().catch(() => undefined)
+    void notifyBookingAlert(
+      {
+        reference,
+        bookingId: ref.id,
+        lockId: lockCheck.rulesAvailable && lockCheck.lockId ? lockCheck.lockId : undefined,
+        tourName: String(payload.tourName),
+        optionLabel: String(payload.optionLabel),
+        unitPrice: typeof payload.unitPrice === 'number' ? payload.unitPrice : null,
+        date: String(payload.date),
+        guests,
+        guestName,
+        guestEmail,
+        guestPhone,
+        notes,
+      },
+      idToken
+    )
     return { id: ref.id, reference }
   } catch (error) {
     if (lockCheck.rulesAvailable && isPermissionDeniedError(error)) {

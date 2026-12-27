@@ -139,6 +139,11 @@ export function BookingForm({ booking, onBookingChange }: Props) {
       // Silently ignore automated spam bot submissions.
       return
     }
+    if (!user) {
+      setError('Please sign in to submit your custom trip request.')
+      openAuthModal('signin')
+      return
+    }
     if (!booking.name.trim()) {
       setError('Please enter your name so we know who to welcome.')
       return
@@ -274,7 +279,7 @@ export function BookingForm({ booking, onBookingChange }: Props) {
               ) : (
                 <div className="booking-account-bar">
                   <span className="booking-account-bar-text">
-                    <UserIcon size={14} /> Have an account? Auto-fill & track status.
+                    <UserIcon size={14} /> Sign in required to submit a booking request.
                   </span>
                   <button
                     type="button"
@@ -285,7 +290,7 @@ export function BookingForm({ booking, onBookingChange }: Props) {
                   </button>
                 </div>
               )}
-              <form onSubmit={handleSubmit}>
+              <form onSubmit={handleSubmit} noValidate={!user}>
                 <input
                   type="text"
                   name="website"
@@ -417,13 +422,15 @@ export function BookingForm({ booking, onBookingChange }: Props) {
                 <button
                   type="submit"
                   className="button button-green form-submit"
-                  disabled={submitting || Boolean(activeLockMessage)}
+                  disabled={Boolean(user) && (submitting || Boolean(activeLockMessage))}
                 >
-                  {submitting
-                    ? 'Sending request…'
-                    : activeLockMessage
-                      ? 'Active request on file'
-                      : 'Send custom request'}{' '}
+                  {!user
+                    ? 'Sign in to send request'
+                    : submitting
+                      ? 'Sending request…'
+                      : activeLockMessage
+                        ? 'Active request on file'
+                        : 'Send custom request'}{' '}
                   <ArrowUpRight size={18} />
                 </button>
                 <p className="form-reassurance"><Check size={13} /> Saved instantly · no payment required to enquire</p>

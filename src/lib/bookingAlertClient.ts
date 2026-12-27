@@ -13,14 +13,18 @@ export interface BookingAlertRequest {
   notes: string
 }
 
-export async function notifyBookingAlert(payload: BookingAlertRequest): Promise<void> {
+export async function notifyBookingAlert(payload: BookingAlertRequest, idToken?: string): Promise<void> {
   try {
+    const headers: Record<string, string> = {
+      'Content-Type': 'application/json',
+    }
+    if (idToken && idToken.trim()) {
+      headers.Authorization = `Bearer ${idToken.trim()}`
+    }
     await fetch('/api/bookings/notify', {
       method: 'POST',
       cache: 'no-store',
-      headers: {
-        'Content-Type': 'application/json',
-      },
+      headers,
       body: JSON.stringify(payload),
     })
   } catch {

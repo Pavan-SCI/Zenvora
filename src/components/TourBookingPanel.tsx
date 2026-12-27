@@ -128,6 +128,11 @@ export function TourBookingPanel({ tour, option, booking, onBookingChange }: Pro
       // Silently ignore automated spam bot submissions.
       return
     }
+    if (!user) {
+      setError('Please sign in before booking this tour.')
+      openAuthModal('signin')
+      return
+    }
     if (!booking.name.trim()) {
       setError('Please enter your name.')
       return
@@ -203,7 +208,7 @@ export function TourBookingPanel({ tour, option, booking, onBookingChange }: Pro
             </div>
           </div>
         ) : (
-          <form onSubmit={handleBookSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
+          <form onSubmit={handleBookSubmit} noValidate={!user} style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
             <span className="eyebrow">MAKE THIS DAY YOURS</span>
             <div className="detail-price" aria-live="polite">
               {pricing.formattedTotal !== null ? (
@@ -238,7 +243,7 @@ export function TourBookingPanel({ tour, option, booking, onBookingChange }: Pro
             ) : (
               <div className="booking-account-bar" style={{ marginBottom: 0 }}>
                 <span className="booking-account-bar-text">
-                  <UserIcon size={13} /> Sign in to auto-fill & track
+                  <UserIcon size={13} /> Sign in required to book
                 </span>
                 <button
                   type="button"
@@ -379,9 +384,15 @@ export function TourBookingPanel({ tour, option, booking, onBookingChange }: Pro
             <button
               type="submit"
               className="button button-green detail-book-button"
-              disabled={submitting || Boolean(activeLockMessage)}
+              disabled={Boolean(user) && (submitting || Boolean(activeLockMessage))}
             >
-              {submitting ? 'Sending request…' : activeLockMessage ? 'Active booking on file' : 'Book this tour'}{' '}
+              {!user
+                ? 'Sign in to book'
+                : submitting
+                  ? 'Sending request…'
+                  : activeLockMessage
+                    ? 'Active booking on file'
+                    : 'Book this tour'}{' '}
               <ArrowUpRight size={16} />
             </button>
             <a

@@ -416,11 +416,11 @@
     },
     "/bookings/{bookingId}": {
       "schema": { "$ref": "#/entities/Booking" },
-      "description": "Customer tour booking requests (PII). Public create with strict pending validation; owner can read own bookings; admin full access."
+      "description": "Customer tour booking requests (PII). Requires signed-in user with userId == request.auth.uid on create; owner can read own bookings; admin full access."
     },
     "/bookingLocks/{lockId}": {
       "schema": { "$ref": "#/entities/BookingLock" },
-      "description": "Non-PII per-(email, tour) active booking lock created atomically with a pending booking and removed only by admins upon completion or cancellation."
+      "description": "Non-PII per-(email, tour) active booking lock created atomically with a signed-in user's pending booking and removed only by admins upon completion or cancellation."
     }
   }
 }

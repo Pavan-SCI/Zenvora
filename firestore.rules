@@ -236,9 +236,11 @@ service cloud.firestore {
         (isSignedIn() && 'userId' in resource.data && resource.data.userId == request.auth.uid)
       );
       allow list: if isAdmin() || (isSignedIn() && resource.data.userId == request.auth.uid);
-      allow create: if isValidId(bookingId) &&
+      allow create: if isSignedIn() &&
+        isValidId(bookingId) &&
         isValidBooking(request.resource.data) &&
-        (!('userId' in request.resource.data) || (isSignedIn() && request.resource.data.userId == request.auth.uid)) &&
+        ('userId' in request.resource.data) &&
+        request.resource.data.userId == request.auth.uid &&
         request.resource.data.status == 'pending' &&
         !('adminNote' in request.resource.data) &&
         request.resource.data.createdAt == request.time &&
@@ -256,7 +258,8 @@ service cloud.firestore {
     match /bookingLocks/{lockId} {
       allow get: if isValidId(lockId);
       allow list: if isAdmin();
-      allow create: if isValidId(lockId) &&
+      allow create: if isSignedIn() &&
+        isValidId(lockId) &&
         isValidBookingLock(request.resource.data) &&
         request.resource.data.createdAt == request.time &&
         request.resource.data.updatedAt == request.time &&
@@ -265,6 +268,7 @@ service cloud.firestore {
           isAdmin() || (
             !exists(/databases/$(database)/documents/bookings/$(request.resource.data.bookingId)) &&
             existsAfter(/databases/$(database)/documents/bookings/$(request.resource.data.bookingId)) &&
+            getAfter(/databases/$(database)/documents/bookings/$(request.resource.data.bookingId)).data.userId == request.auth.uid &&
             getAfter(/databases/$(database)/documents/bookings/$(request.resource.data.bookingId)).data.tourId == request.resource.data.tourId &&
             getAfter(/databases/$(database)/documents/bookings/$(request.resource.data.bookingId)).data.status == 'pending' &&
             getAfter(/databases/$(database)/documents/bookings/$(request.resource.data.bookingId)).data.createdAt == request.time

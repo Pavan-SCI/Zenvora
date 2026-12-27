@@ -7,7 +7,14 @@ import {
   verifyBookingLockInFirestore,
 } from './bookingAlertCore.ts'
 import { getEmailProviderStatus, sendBookingAlertEmail } from './emailSender.ts'
-import { getFirebaseProjectId } from './firebaseTokenVerifier.ts'
+import { getFirebaseProjectId, verifyFirebaseIdToken } from './firebaseTokenVerifier.ts'
+
+function getBearerToken(req: IncomingMessage): string | null {
+  const header = req.headers.authorization
+  if (!header || typeof header !== 'string') return null
+  const match = header.match(/^Bearer\s+(\S+)$/i)
+  return match ? match[1] : null
+}
 
 const MAX_BODY_BYTES = 8192
 const alertIpLimiter = new IpRateLimiter(5, 60_000)
@@ -23,7 +30,7 @@ function sendJson(res: ServerResponse, status: number, payload: Record<string, u
   res.setHeader('Pragma', 'no-cache')
   res.setHeader('Expires', '0')
   res.setHeader('Surrogate-Control', 'no-store')
-  res.setHeader('Vary', 'Origin')
+  res.setHeader('Vary', 'Authorization, Origin')
   res.setHeader('X-Content-Type-Options', 'nosniff')
   res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin')
   res.setHeader('Permissions-Policy', 'camera=(), microphone=(), geolocation=()')
@@ -117,7 +124,7 @@ export function createBookingAlertMiddleware() {
       }
       res.statusCode = 204
       res.setHeader('Access-Control-Allow-Methods', 'POST')
-      res.setHeader('Access-Control-Allow-Headers', 'Content-Type')
+      res.setHeader('Access-Control-Allow-Headers', 'Authorization, Content-Type')
       res.setHeader('Access-Control-Max-Age', '600')
       res.setHeader('Vary', 'Origin, Access-Control-Request-Method, Access-Control-Request-Headers')
       res.end()
@@ -136,6 +143,22 @@ export function createBookingAlertMiddleware() {
 
     if (!isAllowedRequestOrigin(req.headers, configuredOrigins, { requireOriginHeader: true })) {
       sendJson(res, 403, { ok: false, errorCode: 'FORBIDDEN_ORIGIN', error: 'Cross-origin or missing-origin request blocked.' })
+      return
+    }
+
+    const idToken = getBearerToken(req)
+    if (!idToken) {
+      sendJson(res, 401, { ok: false, errorCode: 'UNAUTHORIZED', error: 'Sign in required before submitting a booking notification.' })
+      return
+    }
+    try {
+      const verified = await verifyFirebaseIdToken(idToken)
+      if (!verified) {
+        sendJson(res, 401, { ok: false, errorCode: 'INVALID_TOKEN', error: 'Your sign-in session expired. Please sign in again.' })
+        return
+      }
+    } catch {
+      sendJson(res, 503, { ok: false, errorCode: 'AUTH_VERIFY_UNAVAILABLE', error: 'Unable to verify your sign-in session right now.' })
       return
     }
 
