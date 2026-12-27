@@ -2,13 +2,9 @@ name = "zenvora-tours"
 pages_build_output_dir = "dist"
 compatibility_date = "2025-12-01"
 
-# Create a free Cloudflare KV namespace in Dashboard -> Workers & Pages -> KV
-# and bind it under Settings -> Functions -> KV namespace bindings with:
-#   Variable name: ZENVORA_KV
-# Or uncomment below and replace YOUR_KV_NAMESPACE_ID when deploying via Wrangler:
-# [[kv_namespaces]]
-# binding = "ZENVORA_KV"
-# id = "YOUR_KV_NAMESPACE_ID"
+[[kv_namespaces]]
+binding = "ZENVORA_KV"
+id = "08acb79fd9c7444ea8d932d578dbc446"
 
 # Add runtime secrets in Cloudflare Dashboard -> Pages -> Settings -> Variables and Secrets:
 #   ADMIN_2FA_SECRET        (required for persistent cross-isolate 2FA signing, >= 16 random chars)
