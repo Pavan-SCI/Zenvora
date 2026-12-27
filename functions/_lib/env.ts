@@ -14,6 +14,8 @@ export interface CloudflareEnv {
   FIREBASE_TENANT_ID?: string
   RESEND_API_KEY?: string
   EMAIL_FROM?: string
+  BOOKING_RESEND_API_KEY?: string
+  BOOKING_EMAIL_FROM?: string
   BOOKING_ALERT_EMAIL?: string
   ALLOWED_ORIGINS?: string
   APP_URL?: string

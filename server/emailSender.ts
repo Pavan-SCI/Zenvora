@@ -29,6 +29,14 @@ export function getEmailProviderStatus(): EmailProviderStatus {
   return { configured: false, provider: null }
 }
 
+export function getBookingEmailProviderStatus(): EmailProviderStatus {
+  const bookingResendKey = process.env.BOOKING_RESEND_API_KEY?.trim() || process.env.RESEND_API_KEY?.trim()
+  if (bookingResendKey) {
+    return { configured: true, provider: 'resend' }
+  }
+  return getEmailProviderStatus()
+}
+
 function buildOtpEmailHtml(code: string): string {
   return `<!doctype html>
 <html lang="en">
@@ -71,15 +79,21 @@ async function deliverEmail(params: {
   text: string
   fromName: string
   replyTo?: string
+  resendApiKeyOverride?: string
+  emailFromOverride?: string
 }): Promise<void> {
-  const status = getEmailProviderStatus()
+  const overrideKey = params.resendApiKeyOverride?.trim()
+  const status = overrideKey ? { configured: true, provider: 'resend' as const } : getEmailProviderStatus()
   if (!status.configured || !status.provider) {
     throw new Error('EMAIL_NOT_CONFIGURED')
   }
 
   if (status.provider === 'resend') {
-    const apiKey = process.env.RESEND_API_KEY!.trim()
-    const from = process.env.EMAIL_FROM?.trim() || `${params.fromName} <onboarding@resend.dev>`
+    const apiKey = overrideKey || process.env.RESEND_API_KEY!.trim()
+    const from =
+      params.emailFromOverride?.trim() ||
+      process.env.EMAIL_FROM?.trim() ||
+      `${params.fromName} <onboarding@resend.dev>`
     const bodyPayload: Record<string, unknown> = {
       from,
       to: [params.to],
@@ -228,6 +242,8 @@ export async function sendBookingAlertEmail(booking: BookingAlertPayload): Promi
     text: buildBookingAlertText(booking),
     fromName: 'Zenvora Bookings',
     replyTo: safeReplyTo,
+    resendApiKeyOverride: process.env.BOOKING_RESEND_API_KEY,
+    emailFromOverride: process.env.BOOKING_EMAIL_FROM,
   })
 }
 

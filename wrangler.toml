@@ -11,11 +11,13 @@ compatibility_date = "2025-12-01"
 # id = "YOUR_KV_NAMESPACE_ID"
 
 # Add runtime secrets in Cloudflare Dashboard -> Pages -> Settings -> Variables and Secrets:
-#   ADMIN_2FA_SECRET     (required for persistent cross-isolate 2FA signing, >= 16 random chars)
-#   RESEND_API_KEY       (required for email OTP & booking alerts via Resend HTTP API)
-#   EMAIL_FROM           (e.g., "Zenvora Tours <onboarding@resend.dev>" or your verified domain)
-#   BOOKING_ALERT_EMAIL  (recipient email for booking alerts)
+#   ADMIN_2FA_SECRET        (required for persistent cross-isolate 2FA signing, >= 16 random chars)
+#   RESEND_API_KEY          (required for email OTP via Resend HTTP API)
+#   EMAIL_FROM              (e.g., "Zenvora Tours <onboarding@resend.dev>" or your verified domain)
+#   BOOKING_ALERT_EMAIL     (recipient email for booking alerts)
 # Optional overrides:
+#   BOOKING_RESEND_API_KEY  (optional separate Resend key for booking alerts)
+#   BOOKING_EMAIL_FROM      (optional separate From header for booking alerts)
 #   ADMIN_EMAIL
 #   FIREBASE_PROJECT_ID
 #   FIREBASE_TENANT_ID

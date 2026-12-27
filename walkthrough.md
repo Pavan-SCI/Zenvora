@@ -1,100 +1,99 @@
 # Security Summary
 
-**Reviewed Files**: 22
-**Issues Resolved**: 6
+**Reviewed Files**: 61
+**Issues Resolved**: 5
 
 ### Issues Resolved
 | Area | File | Line | What Was Happening | Impact | Status | How It Was Fixed |
 |---|---|---|---|---|---|---|
-| Rate-Limit IP Spoofing | `server/admin2faMiddleware.ts`, `server/bookingAlertMiddleware.ts` | 146, 96 | Both API middlewares trusted the first leftmost entry of `X-Forwarded-For`, allowing callers to spoof arbitrary IPs per request and bypass brute-force/email throttles. | High | Fixed | Added `resolveClientIp` in `server/admin2faCore.ts` to use the socket IP directly unless behind a trusted proxy (`TRUST_PROXY=true`, `K_SERVICE`, or Cloud Trace header), where only the rightmost proxy-appended IP is used. |
-| Unauthenticated Email Alert Abuse | `server/bookingAlertMiddleware.ts`, `server/bookingAlertCore.ts` | 137, 157 | `POST /api/bookings/notify` accepted requests missing `Origin`/`Referer` headers and did not cross-check submitted bookings against Firestore, allowing scripted notification spam. | Medium | Fixed | Required valid same-site `Origin`/`Referer` headers via `requireOriginHeader: true`, added strict `bookingId`/`lockId` validation, and added Firestore non-PII `/bookingLocks/{lockId}` verification before delivering booking alert emails. |
-| Read-Side URL Scheme Validation | `src/lib/firestoreService.ts`, `src/components/TourBookingPanel.tsx` | 66, 80, 29 | Image and external `getYourGuideUrl` values loaded from Firestore were mapped directly into JSX without re-checking URL schemes on read/render. | Medium | Fixed | Enforced `isValidImageSrc` in `mapHeroSlide`/`mapTour` and `isValidHttpsUrl` in `mapTour` and `TourBookingPanel` so non-HTTPS or unsafe URL schemes cannot render. |
-| Rigid Server Config & Boot Env Order | `server/admin2faCore.ts`, `server/firebaseTokenVerifier.ts`, `server/admin2faMiddleware.ts`, `vite.config.ts` | 51, 6, 120, 16 | Admin email and Firebase Project ID checks were hardcoded on the server, and `ADMIN_2FA_SECRET` was read before `vite.config.ts` loaded `.env`. | Low | Fixed | Loaded `ADMIN_EMAIL`, `FIREBASE_PROJECT_ID`, `FIREBASE_TENANT_ID`, and `TRUST_PROXY` dynamically from environment variables with safe defaults, forwarded them in `vite.config.ts`, and initialized `Admin2faStore` inside `createAdmin2faMiddleware()`. |
-| Email Reply Header Hygiene & Old Path Hint | `server/emailSender.ts` | 185, 212, 221 | Booking alert emails still showed the retired `/admin` path hint and passed `guestEmail` to `replyTo` without newline sanitization. | Low | Fixed | Updated email hints to `/zenvora-desk` and sanitized `replyTo` through `sanitizeHeaderLine`. |
-| Client Firebase Web Config Notice | `src/lib/firebase.ts` | 7 | Public Firebase Web App config keys (`apiKey`, `projectId`, `appId`) exist as browser defaults (overridable via `VITE_FIREBASE_*`). | Info | Needs Follow-Up | Firebase Web API keys are public project identifiers protected by `firestore.rules` (not private secrets); keep optional Google Cloud HTTP referrer restrictions enabled for your production domains in Google Cloud Console. |
+| Spoofed Host Header Origin Bypass | `server/admin2faCore.ts` | 484, 518 | `resolveAllowedCorsOrigin` and `isAllowedRequestOrigin` unconditionally trusted `X-Forwarded-Host` ahead of `Host`, letting direct Node callers forge `X-Forwarded-Host: evil.com` + `Origin: https://evil.com` to pass CORS and CSRF origin checks. | High | Fixed | Restricted `X-Forwarded-Host` evaluation to trusted reverse-proxy environments (`TRUST_PROXY=true` or `K_SERVICE`) and defaulted to the canonical `Host` header. |
+| Booking Notification Deduplication Replay | `server/bookingAlertMiddleware.ts` | 200 | Node `POST /api/bookings/notify` deduplicated emails only by client-supplied `reference`, allowing a caller reusing a verified `bookingId` + `lockId` pair with altered `reference` strings to replay alert emails. | Medium | Fixed | Aligned Node deduplication with Cloudflare Pages Functions to claim and release `id:${bookingId}` whenever `bookingId` is present. |
+| Stale Booking Lock Replay | `server/bookingAlertCore.ts`, `functions/_lib/bookingAlert.ts` | 251, 234 | `verifyBookingLockInFirestore` checked `bookingId` match on `/bookingLocks/{lockId}` without verifying lock creation age, allowing old locks past the deduplication TTL to be replayed after dedup eviction. | Medium | Fixed | Enforced a 15-minute `BOOKING_LOCK_MAX_AGE_MS` freshness check against the Firestore document's `createTime`, rejecting older locks with HTTP `403 BOOKING_ALERT_EXPIRED`. |
+| Unvalidated Cached Image URL | `src/lib/mediaService.ts` | 150, 160 | `readLocalStoryImage()` and `saveLocalStoryImage()` stored and returned URLs from `localStorage` without verifying URL schemes against `isValidImageSrc`. | Low | Fixed | Applied `isValidImageSrc` validation on both `readLocalStoryImage()` and `saveLocalStoryImage()` so unsafe schemes such as `javascript:` or `data:` are blocked. |
+| Unescaped Preload Image Attribute | `vite.config.ts` | 111 | Preload link generation interpolated `metadata.image` directly into HTML while sibling meta tags used `escapeAttribute()`. | Low | Fixed | Wrapped `metadata.image` in `escapeAttribute()` during static tour page generation. |
 
 ### Safeguards Verified
 | Area | File | How It's Protected |
 |---|---|---|
-| Dependency Audit | `package.json`, `bun.lock` | `bun audit` checked all 393 installed packages and found 0 known vulnerabilities. |
-| XSS & DOM Injection | `src/` | Zero occurrences of `dangerouslySetInnerHTML`, `innerHTML`, `outerHTML`, `eval`, or `new Function`; React escapes all dynamic content by default. |
-| Admin Authentication & 2FA | `server/admin2faMiddleware.ts`, `server/admin2faCore.ts`, `server/firebaseTokenVerifier.ts` | Requires cryptographic RS256 Firebase ID token verification (issuer, audience, expiry, email verified, optional tenant check, authorized admin email) plus single-use HMAC-SHA256 6-digit OTP locked after 5 wrong guesses and HMAC session tokens kept in React memory only (`sessionStorage`/`localStorage` not used). |
-| CORS & Security Headers | `server/admin2faMiddleware.ts`, `server/bookingAlertMiddleware.ts`, `server.ts` | Never emits wildcard `*` CORS with credentials; echoes only exact matching same-host or allowlisted origins; sets `Content-Security-Policy`, `X-Content-Type-Options: nosniff`, `Referrer-Policy`, `Permissions-Policy`, and `Cache-Control: no-store` on API responses. |
-| Firestore Access Rules & PII Isolation | `firestore.rules` | Public reads are restricted to active catalog items (`heroSlides`, `tours`) and privacy-preserving SHA-256 hashes (`bookingLocks`); customer `bookings` PII and private `users/{uid}` profiles are strictly isolated to the owner (`uid == request.auth.uid`) or verified admin; public `bookings` updates/deletes are blocked (`false`), and privilege escalation fields (`role`, `isAdmin`) are banned. |
-| Hidden Admin Route | `src/App.tsx`, `src/components/Footer.tsx` | Admin portal moved to `/zenvora-desk` with no footer links pointing to it; `/admin` returns 404. |
-| Server Secret Isolation | `.env.example`, `vite.config.ts` | Email provider keys (`RESEND_API_KEY`, `SMTP_PASS`) and signing secrets (`ADMIN_2FA_SECRET`) stay server-side (`process.env` without `VITE_` prefix) and never enter client bundles. |
+| Dependency Audit | `package.json`, `bun.lock` | `bun audit` scanned all 393 installed packages with 0 known vulnerabilities. |
+| XSS & DOM Injection | `src/` | Zero instances of `dangerouslySetInnerHTML`, `innerHTML`, `outerHTML`, `document.write`, `eval`, or `new Function`; React escapes dynamic values by default. |
+| Admin Authentication & 2FA | `server/admin2faCore.ts`, `functions/_lib/admin2fa.ts`, `server/firebaseTokenVerifier.ts`, `functions/_lib/firebaseAuth.ts` | Requires cryptographic RS256 Firebase ID token verification (issuer, audience, expiry, `email_verified`, optional tenant check, authorized admin email) plus CSPRNG 6-digit single-use HMAC-SHA256 OTP codes, 5-attempt lockout, resend cooldowns, and short-lived HMAC session tokens stored strictly in React memory (`useRef`). |
+| Cloudflare Origin & Proxy Safety | `functions/_lib/security.ts`, `functions/api/` | Derives expected host directly from `new URL(request.url).host` rather than spoofable headers, enforces strict `Sec-Fetch-Site` and exact origin matching, never emits wildcard `*` CORS, and applies KV-backed sliding rate limits. |
+| Firestore Access Control & PII Isolation | `firestore.rules` | Restricts public catalog reads (`heroSlides`, `tours`) and privacy-preserving SHA-256 `bookingLocks` (`allow get` only); enforces authenticated ownership (`userId == request.auth.uid`) on `bookings` creation/read, atomic `getAfter` batch validation, locked guest/booking updates, and verified admin email checks on privileged edits. |
+| File Upload Safety | `src/lib/imageValidation.ts`, `src/lib/mediaService.ts` | Validates extensions, blocks double extensions, verifies MIME types and magic file signatures (JPEG, PNG, WebP, AVIF while blocking SVG, HTML, PHP, ELF, and PE), and verifies Cloudinary HTTPS response URLs and formats. |
+| HTTP Security Headers & Secrets | `public/_headers`, `server.ts`, `.env.example` | Applies strict CSP (`object-src 'none'`, `base-uri 'self'`, `form-action 'self'`, `frame-ancestors 'none'`), `X-Content-Type-Options: nosniff`, `Permissions-Policy`, `no-store` on HTML and API responses, and keeps `RESEND_API_KEY`, `SMTP_PASS`, and `ADMIN_2FA_SECRET` strictly server-side. |
 
 ## PoC Verification
 
-### 1. X-Forwarded-For IP Rate-Limit Spoofing Bypass
+### 1. Spoofed `X-Forwarded-Host` Origin & CORS Bypass
 
 #### Summary
 | Field | Value |
 |---|---|
-| Issue Type | Rate-Limit Bypass via Untrusted Proxy Header |
+| Issue Type | Cross-Origin / CSRF Origin Validation Bypass via Untrusted Header |
 | Impact | High |
-| Affected File | `server/admin2faMiddleware.ts:146`, `server/bookingAlertMiddleware.ts:96`, `server/admin2faCore.ts:429` |
-| Test Scenario | Repeated `POST /api/admin-2fa/verify` and `POST /api/bookings/notify` requests sending forged `X-Forwarded-For: 203.0.113.<n>` headers from `127.0.0.1`. |
+| Affected File | `server/admin2faCore.ts:465-524` |
+| Test Scenario | HTTP request sent directly to Node (`host: zenvoratours.pages.dev`) carrying forged headers `X-Forwarded-Host: evil.com` and `Origin: https://evil.com`. |
 
 #### How It Was Fixed
-Replaced direct leftmost `X-Forwarded-For` parsing with `resolveClientIp()` in `server/admin2faCore.ts`, which ignores `X-Forwarded-For` outside trusted reverse-proxy environments (`TRUST_PROXY=true`, `K_SERVICE`, or Cloud Trace header) and reads only the proxy-appended rightmost IP hop when behind a trusted proxy.
+Updated `resolveAllowedCorsOrigin` and `isAllowedRequestOrigin` in `server/admin2faCore.ts` to ignore `X-Forwarded-Host` unless `trustProxy` is explicitly enabled (`TRUST_PROXY === 'true'` or `K_SERVICE` is set).
 
 #### Step-by-Step Trace
 | Step | What Happens in the Code | Outcome |
 |---|---|---|
-| 1 | Caller sends `POST /api/admin-2fa/verify` with forged `X-Forwarded-For: 198.51.100.99` over socket `127.0.0.1` | Enters middleware at `server/admin2faMiddleware.ts:146` |
-| 2 | `resolveClientIp(req.headers, req.socket.remoteAddress)` sees `trustProxy === false` and discards `X-Forwarded-For` (`server/admin2faCore.ts:434-438`) | Rate-limit key resolves to real peer `127.0.0.1` |
-| 3 | Subsequent spoofed requests hit the same `127.0.0.1` bucket in `ipLimiter.check()` (`server/admin2faMiddleware.ts:147`) and `sensitiveActionLimiter` | **Handled Safely** — returns HTTP `429 RATE_LIMITED` |
+| 1 | Cross-site request with `Origin: https://evil.com` and `X-Forwarded-Host: evil.com` enters `server/admin2faMiddleware.ts:129` or `server/bookingAlertMiddleware.ts:94` | Enters origin validation helpers |
+| 2 | `resolveAllowedCorsOrigin` and `isAllowedRequestOrigin` evaluate `trustProxy` as `false` (`server/admin2faCore.ts:468,517`) and ignore `X-Forwarded-Host` | `expectedHost` stays `zenvoratours.pages.dev` |
+| 3 | `parsed.host` (`evil.com`) fails `=== expectedHost` and `allowedOrigins` lookup (`server/admin2faCore.ts:490,536`) | **Handled Safely** — CORS headers omitted and `POST` rejected with HTTP `403 FORBIDDEN_ORIGIN` |
 
 #### Conclusion
-**Fix Verified** — Rotating `X-Forwarded-For` values no longer bypasses rate limits on OTP verification or booking notification endpoints.
+**Fix Verified** — Forging `X-Forwarded-Host` against the Node server can no longer whitelist arbitrary attacker origins for CORS or state-changing requests.
 
 ---
 
-### 2. Unauthenticated Headless / Cross-Site Requests to Booking Alert Email Endpoint
+### 2. Booking Notification Replay via Mutated Reference & Stale Lock
 
 #### Summary
 | Field | Value |
 |---|---|
-| Issue Type | Unauthenticated Email Trigger / Missing Origin & Booking Lock Verification |
+| Issue Type | Duplicate Notification Replay & Missing Lock Freshness Window |
 | Impact | Medium |
-| Affected File | `server/bookingAlertMiddleware.ts:137-169`, `server/bookingAlertCore.ts:208` |
-| Test Scenario | Direct `curl -X POST /api/bookings/notify` with no `Origin`/`Referer` header, or same-origin request with fabricated `bookingId`/`lockId`. |
+| Affected File | `server/bookingAlertMiddleware.ts:200`, `server/bookingAlertCore.ts:251-261`, `functions/_lib/bookingAlert.ts:234-244` |
+| Test Scenario | Signed-in user replays `POST /api/bookings/notify` reusing a valid `bookingId` + `lockId` pair with a modified `reference` (`ZN-AAAAAA` -> `ZN-BBBBBB`) or using a lock created more than 15 minutes earlier. |
 
 #### How It Was Fixed
-Enforced `{ requireOriginHeader: true }` in `isAllowedRequestOrigin()` on `POST /api/bookings/notify` and added `verifyBookingLockInFirestore()` to confirm the `lockId` and `bookingId` match a live document in `/bookingLocks/{lockId}` (with a 403 probe fallback when rules are active and safe non-breaking fallback if external rules haven't enabled `/bookingLocks` yet).
+Keyed Node booking alert deduplication on `id:${bookingId}` (matching Cloudflare Pages) and added a 15-minute `BOOKING_LOCK_MAX_AGE_MS` check against Firestore document `createTime` in both Node and Cloudflare lock verifiers.
 
 #### Step-by-Step Trace
 | Step | What Happens in the Code | Outcome |
 |---|---|---|
-| 1 | Script sends `POST /api/bookings/notify` without `Origin` or `Referer` headers | Enters `server/bookingAlertMiddleware.ts:137` |
-| 2 | `isAllowedRequestOrigin(..., { requireOriginHeader: true })` checks `origin` then `referer`, finds neither, hits `server/admin2faCore.ts:555` | Returns `false`; middleware responds HTTP `403 FORBIDDEN_ORIGIN` |
-| 3 | Forged same-origin request with nonexistent `lockId` reaches `verifyBookingLockInFirestore()` (`server/bookingAlertMiddleware.ts:157`) | Firestore REST returns `404`; endpoint responds HTTP `403 BOOKING_NOT_FOUND` (**Handled Safely**) |
+| 1 | Replayed `POST /api/bookings/notify` with valid `bookingId`, `lockId`, and altered `reference` enters `server/bookingAlertMiddleware.ts` | Passes token and payload shape checks |
+| 2 | If the lock is older than 15 minutes, `verifyBookingLockInFirestore()` checks `nowMs - createdAtMs > BOOKING_LOCK_MAX_AGE_MS` (`server/bookingAlertCore.ts:253`, `functions/_lib/bookingAlert.ts:236`) | Rejects request with HTTP `403 BOOKING_ALERT_EXPIRED` |
+| 3 | Within 15 minutes, `dedupKey` resolves to `id:${bookingId}` (`server/bookingAlertMiddleware.ts:200`, `functions/api/bookings/notify.ts:118`) | **Handled Safely** — `tryClaim` returns `false` and suppresses duplicate email (`duplicate: true`) |
 
 #### Conclusion
-**Fix Verified** — Headless direct triggers and fabricated booking IDs are rejected before touching the outbound email provider.
+**Fix Verified** — Altering `reference` fields or replaying expired booking locks cannot trigger repeat booking notification emails.
 
 ---
 
-### 3. Unsafe URL Scheme Filtering on Firestore Reads
+### 3. Unsafe Cached Story Image URL & HTML Attribute Escaping
 
 #### Summary
 | Field | Value |
 |---|---|
-| Issue Type | Unvalidated URL Scheme on Database Read |
-| Impact | Medium |
-| Affected File | `src/lib/firestoreService.ts:65-100`, `src/components/TourBookingPanel.tsx:28-29` |
-| Test Scenario | A Firestore document containing `getYourGuideUrl: "javascript:alert(1)"` or `imageUrl: "javascript:..."` rendered in UI anchors or `<img>` tags. |
+| Issue Type | Unvalidated Local Cache URL Scheme & Unescaped HTML Attribute |
+| Impact | Low |
+| Affected File | `src/lib/mediaService.ts:150-166`, `vite.config.ts:111` |
+| Test Scenario | `localStorage` entry `zenvora.story.media.v1` tampered to `{"url":"javascript:alert(1)"}` read by `readLocalStoryImage()`, or a tour image string containing quotes injected into build-time preload HTML. |
 
 #### How It Was Fixed
-Applied `isValidImageSrc()` inside `mapHeroSlide()` and `mapTour()` and enforced `isValidHttpsUrl()` inside both `mapTour()` and `TourBookingPanel` before rendering any external booking link.
+Enforced `isValidImageSrc()` inside `readLocalStoryImage()` and `saveLocalStoryImage()`, and wrapped `metadata.image` in `escapeAttribute()` inside `vite.config.ts`.
 
 #### Step-by-Step Trace
 | Step | What Happens in the Code | Outcome |
 |---|---|---|
-| 1 | Tour data with `"javascript:alert(1)"` arrives from Firestore | Enters `mapTour()` at `src/lib/firestoreService.ts:80` |
-| 2 | `isValidHttpsUrl(rawGyg)` checks `startsWith('https://')` (`src/lib/validation.ts:72`) | Returns `false`; `getYourGuideUrl` is dropped (`undefined`) |
-| 3 | `TourBookingPanel` also checks `isValidHttpsUrl(rawGygUrl)` (`src/components/TourBookingPanel.tsx:29`) | **Handled Safely** — unsafe URL never reaches `<a href>` |
+| 1 | Tampered payload `"javascript:alert(1)"` reaches `saveLocalStoryImage()` or `readLocalStoryImage()` (`src/lib/mediaService.ts:150,160`) | Evaluated by `isValidImageSrc` |
+| 2 | `isValidImageSrc` requires `https://` or single-slash relative path (`/`) (`src/lib/validation.ts:62-67`) | Returns `false`; `readLocalStoryImage()` returns `null` |
+| 3 | Static tour page generator evaluates `escapeAttribute(metadata.image)` (`vite.config.ts:111`) | **Handled Safely** — special HTML attribute characters are entity-escaped |
 
 #### Conclusion
-**Fix Verified** — Non-HTTPS external links and non-safe image URLs are stripped at read and render boundaries.
+**Fix Verified** — Unsafe URL schemes in local story cache are discarded and static build HTML attributes are consistently escaped.

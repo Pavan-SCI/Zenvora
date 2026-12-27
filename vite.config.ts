@@ -22,6 +22,8 @@ export default defineConfig(({ mode }) => {
     'TRUST_PROXY',
     'RESEND_API_KEY',
     'EMAIL_FROM',
+    'BOOKING_RESEND_API_KEY',
+    'BOOKING_EMAIL_FROM',
     'BOOKING_ALERT_EMAIL',
     'ALLOWED_ORIGINS',
     'APP_URL',
@@ -106,7 +108,7 @@ export default defineConfig(({ mode }) => {
           }
           html = html.replace(/(<link rel="canonical" href=")[^"]*("\s*\/?>)/, (_match, prefix, suffix) => `${prefix}${origin}${metadata.path}${suffix}`)
           const responsive = tour.id === 'ella' ? ' imagesrcset="/images/ella-bridge-mobile.webp 960w, /images/ella-bridge.webp 1920w" imagesizes="(max-width: 1280px) calc(100vw - 40px), 1216px"' : ''
-          html = html.replace(/<link rel="preload" as="image"[^>]*\/>/, `<link rel="preload" as="image" href="${metadata.image}"${responsive} />`)
+          html = html.replace(/<link rel="preload" as="image"[^>]*\/>/, `<link rel="preload" as="image" href="${escapeAttribute(metadata.image)}"${responsive} />`)
           this.emitFile({ type: 'asset', fileName: `tours/${tour.id}/index.html`, source: html })
         }
       },

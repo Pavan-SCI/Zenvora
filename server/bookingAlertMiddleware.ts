@@ -6,7 +6,7 @@ import {
   validateBookingAlertPayload,
   verifyBookingLockInFirestore,
 } from './bookingAlertCore.ts'
-import { getEmailProviderStatus, sendBookingAlertEmail } from './emailSender.ts'
+import { getBookingEmailProviderStatus, sendBookingAlertEmail } from './emailSender.ts'
 import { getFirebaseProjectId, verifyFirebaseIdToken } from './firebaseTokenVerifier.ts'
 
 function getBearerToken(req: IncomingMessage): string | null {
@@ -191,13 +191,14 @@ export function createBookingAlertMiddleware() {
       return
     }
 
-    const emailStatus = getEmailProviderStatus()
+    const emailStatus = getBookingEmailProviderStatus()
     if (!emailStatus.configured) {
       sendJson(res, 202, { ok: true, delivered: false, reason: 'EMAIL_NOT_CONFIGURED' })
       return
     }
 
-    if (!referenceDedup.tryClaim(validated.data.reference)) {
+    const dedupKey = validated.data.bookingId ? `id:${validated.data.bookingId}` : `ref:${validated.data.reference}`
+    if (!referenceDedup.tryClaim(dedupKey)) {
       sendJson(res, 200, { ok: true, delivered: false, duplicate: true })
       return
     }
@@ -206,7 +207,7 @@ export function createBookingAlertMiddleware() {
       await sendBookingAlertEmail(validated.data)
       sendJson(res, 200, { ok: true, delivered: true })
     } catch (err) {
-      referenceDedup.release(validated.data.reference)
+      referenceDedup.release(dedupKey)
       console.error('[booking-alert] Failed to send booking alert email:', err instanceof Error ? err.message : 'Unknown error')
       sendJson(res, 502, { ok: false, errorCode: 'EMAIL_SEND_FAILED', error: 'Unable to send booking alert email.' })
     }

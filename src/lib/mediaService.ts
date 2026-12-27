@@ -2,6 +2,7 @@ import { optimizeImageFileForSlot } from './clientImageOptimizer'
 import type { ImageFitMode } from './clientImageOptimizer'
 import type { ImageSlotKind } from './imageGuidance'
 import { ALLOWED_CLOUDINARY_FORMATS, validateImageUploadMeta } from './imageValidation'
+import { isValidImageSrc } from './validation'
 
 export interface MediaItem {
   id: string
@@ -153,13 +154,15 @@ export function readLocalStoryImage(): { url: string; alt?: string } | null {
     window.localStorage.getItem(STORY_IMAGE_CACHE_KEY),
     null
   )
-  return parsed?.url ? { url: parsed.url, alt: parsed.alt } : null
+  return parsed?.url && isValidImageSrc(parsed.url)
+    ? { url: parsed.url.trim(), alt: parsed.alt }
+    : null
 }
 
 export function saveLocalStoryImage(url: string, alt?: string): void {
-  if (typeof window === 'undefined') return
+  if (typeof window === 'undefined' || !isValidImageSrc(url)) return
   try {
-    window.localStorage.setItem(STORY_IMAGE_CACHE_KEY, JSON.stringify({ url, alt }))
+    window.localStorage.setItem(STORY_IMAGE_CACHE_KEY, JSON.stringify({ url: url.trim(), alt }))
   } catch {
     // Ignore storage errors for optional cache.
   }

@@ -5,13 +5,16 @@ import {
   getConfiguredAdminEmail,
   isAdminEmailAddress,
   isAllowedRequestOrigin,
+  resolveAllowedCorsOrigin,
   resolveClientIp,
 } from '../server/admin2faCore.ts'
 import {
+  BOOKING_LOCK_MAX_AGE_MS,
   validateBookingAlertPayload,
   verifyBookingLockInFirestore,
 } from '../server/bookingAlertCore.ts'
 import { getFirebaseProjectId } from '../server/firebaseTokenVerifier.ts'
+import { isValidImageSrc } from '../src/lib/validation.ts'
 
 test('resolveClientIp ignores spoofed X-Forwarded-For when not behind a trusted proxy', () => {
   const ip = resolveClientIp(
@@ -165,4 +168,74 @@ test('verifyBookingLockInFirestore validates live lock documents and allows grac
   })
   assert.equal(fallbackWhenRulesUnavailable.ok, true)
   assert.equal(fallbackWhenRulesUnavailable.mode, 'rules_unavailable')
+})
+
+test('resolveAllowedCorsOrigin and isAllowedRequestOrigin reject spoofed X-Forwarded-Host unless trustProxy is enabled', () => {
+  const spoofedHeaders = {
+    host: 'zenvoratours.pages.dev',
+    'x-forwarded-host': 'evil.com',
+    origin: 'https://evil.com',
+  }
+
+  assert.equal(resolveAllowedCorsOrigin(spoofedHeaders, [], false), null)
+  assert.equal(isAllowedRequestOrigin(spoofedHeaders, [], { requireOriginHeader: true, trustProxy: false }), false)
+
+  // Trusted reverse proxy explicitly enabled honors forwarded host and matches legit same-host origin
+  assert.equal(
+    resolveAllowedCorsOrigin(
+      { host: 'internal:3000', 'x-forwarded-host': 'zenvoratours.pages.dev', origin: 'https://zenvoratours.pages.dev' },
+      [],
+      true
+    ),
+    'https://zenvoratours.pages.dev'
+  )
+})
+
+test('verifyBookingLockInFirestore rejects stale booking locks past the notification freshness window', async () => {
+  const now = Date.UTC(2026, 11, 27, 12, 0, 0)
+  const freshCreateTime = new Date(now - 5_000).toISOString()
+  const staleCreateTime = new Date(now - BOOKING_LOCK_MAX_AGE_MS - 60_000).toISOString()
+
+  const freshResult = await verifyBookingLockInFirestore({
+    bookingId: 'bk_fresh',
+    lockId: 'lock_fresh',
+    projectId: 'zenvora-8ba53',
+    now,
+    fetchImpl: (async () =>
+      new Response(
+        JSON.stringify({
+          createTime: freshCreateTime,
+          fields: { bookingId: { stringValue: 'bk_fresh' } },
+        }),
+        { status: 200 }
+      )) as typeof fetch,
+  })
+  assert.equal(freshResult.ok, true)
+  assert.equal(freshResult.mode, 'verified')
+
+  const staleResult = await verifyBookingLockInFirestore({
+    bookingId: 'bk_stale',
+    lockId: 'lock_stale',
+    projectId: 'zenvora-8ba53',
+    now,
+    fetchImpl: (async () =>
+      new Response(
+        JSON.stringify({
+          createTime: staleCreateTime,
+          fields: { bookingId: { stringValue: 'bk_stale' } },
+        }),
+        { status: 200 }
+      )) as typeof fetch,
+  })
+  assert.equal(staleResult.ok, false)
+  assert.equal(staleResult.status, 403)
+  assert.equal(staleResult.errorCode, 'BOOKING_ALERT_EXPIRED')
+})
+
+test('isValidImageSrc rejects javascript:, data:, and protocol-relative URLs while allowing HTTPS and app paths', () => {
+  assert.equal(isValidImageSrc('https://res.cloudinary.com/demo/image/upload/v1/ella.webp'), true)
+  assert.equal(isValidImageSrc('/images/ella-bridge.webp'), true)
+  assert.equal(isValidImageSrc('javascript:alert(1)'), false)
+  assert.equal(isValidImageSrc('data:text/html,<script>alert(1)</script>'), false)
+  assert.equal(isValidImageSrc('//evil.com/payload.png'), false)
 })

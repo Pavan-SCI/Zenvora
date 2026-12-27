@@ -464,7 +464,8 @@ export const ROUTE_ALLOWED_METHODS: Record<string, readonly string[]> = {
  */
 export function resolveAllowedCorsOrigin(
   headers: RequestHeaderBag,
-  extraAllowedOrigins: readonly string[] = []
+  extraAllowedOrigins: readonly string[] = [],
+  trustProxy = process.env.TRUST_PROXY === 'true' || Boolean(process.env.K_SERVICE)
 ): string | null {
   const originHeader = firstHeaderValue(headers.origin)
   if (!originHeader || originHeader.toLowerCase() === 'null' || originHeader.includes('*')) {
@@ -482,7 +483,7 @@ export function resolveAllowedCorsOrigin(
   }
 
   const expectedHost = (
-    firstHeaderValue(headers['x-forwarded-host']) ||
+    (trustProxy ? firstHeaderValue(headers['x-forwarded-host']) : '') ||
     firstHeaderValue(headers.host)
   ).toLowerCase()
 
@@ -509,15 +510,16 @@ export function resolveAllowedCorsOrigin(
 export function isAllowedRequestOrigin(
   headers: RequestHeaderBag,
   extraAllowedOrigins: readonly string[] = [],
-  options?: { requireOriginHeader?: boolean }
+  options?: { requireOriginHeader?: boolean; trustProxy?: boolean }
 ): boolean {
   const secFetchSite = firstHeaderValue(headers['sec-fetch-site']).toLowerCase()
   if (secFetchSite === 'cross-site') {
     return false
   }
 
+  const trustProxy = options?.trustProxy ?? (process.env.TRUST_PROXY === 'true' || Boolean(process.env.K_SERVICE))
   const expectedHost = (
-    firstHeaderValue(headers['x-forwarded-host']) ||
+    (trustProxy ? firstHeaderValue(headers['x-forwarded-host']) : '') ||
     firstHeaderValue(headers.host)
   ).toLowerCase()
 

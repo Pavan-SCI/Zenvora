@@ -7,7 +7,7 @@ import {
 import type { PagesFunctionContext } from '../../_lib/env.ts'
 import { getFirebaseProjectId } from '../../_lib/env.ts'
 import { verifyFirebaseIdToken } from '../../_lib/firebaseAuth.ts'
-import { isResendConfigured, sendBookingAlertEmail } from '../../_lib/resendEmail.ts'
+import { isBookingResendConfigured, sendBookingAlertEmail } from '../../_lib/resendEmail.ts'
 import {
   checkRateLimit,
   getBearerToken,
@@ -111,7 +111,7 @@ export async function onRequest(context: PagesFunctionContext): Promise<Response
     )
   }
 
-  if (!isResendConfigured(env)) {
+  if (!isBookingResendConfigured(env)) {
     return jsonResponse(202, { ok: true, delivered: false, reason: 'EMAIL_NOT_CONFIGURED' }, { corsOrigin, vary: 'Origin' })
   }
 

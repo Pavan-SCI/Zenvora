@@ -6,6 +6,10 @@ export function isResendConfigured(env: CloudflareEnv): boolean {
   return Boolean(env.RESEND_API_KEY?.trim())
 }
 
+export function isBookingResendConfigured(env: CloudflareEnv): boolean {
+  return Boolean(env.BOOKING_RESEND_API_KEY?.trim() || env.RESEND_API_KEY?.trim())
+}
+
 async function sendViaResend(
   env: CloudflareEnv,
   params: {
@@ -15,13 +19,15 @@ async function sendViaResend(
     text: string
     fromName: string
     replyTo?: string
+    apiKeyOverride?: string
+    fromOverride?: string
   }
 ): Promise<void> {
-  const apiKey = env.RESEND_API_KEY?.trim()
+  const apiKey = params.apiKeyOverride?.trim() || env.RESEND_API_KEY?.trim()
   if (!apiKey) {
     throw new Error('EMAIL_NOT_CONFIGURED')
   }
-  const from = env.EMAIL_FROM?.trim() || `${params.fromName} <onboarding@resend.dev>`
+  const from = params.fromOverride?.trim() || env.EMAIL_FROM?.trim() || `${params.fromName} <onboarding@resend.dev>`
   const bodyPayload: Record<string, unknown> = {
     from,
     to: [params.to],
@@ -172,5 +178,7 @@ export async function sendBookingAlertEmail(env: CloudflareEnv, booking: Booking
     text,
     fromName: 'Zenvora Bookings',
     replyTo: safeReplyTo,
+    apiKeyOverride: env.BOOKING_RESEND_API_KEY,
+    fromOverride: env.BOOKING_EMAIL_FROM,
   })
 }

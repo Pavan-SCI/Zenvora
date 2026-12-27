@@ -194,7 +194,10 @@ export interface BookingLockVerificationResult {
   mode: 'verified' | 'rules_unavailable' | 'rejected' | 'network_fallback'
 }
 
+export const BOOKING_LOCK_MAX_AGE_MS = 15 * 60 * 1000
+
 interface FirestoreLockDoc {
+  createTime?: string
   fields?: {
     bookingId?: { stringValue?: string }
   }
@@ -211,6 +214,7 @@ export async function verifyBookingLockInFirestore(params: {
   projectId: string
   fetchImpl?: typeof fetch
   probeTimeoutMs?: number
+  now?: number
 }): Promise<BookingLockVerificationResult> {
   const fetchFn = params.fetchImpl ?? fetch
   const projectId = params.projectId.trim()
@@ -247,6 +251,17 @@ export async function verifyBookingLockInFirestore(params: {
             status: 403,
             errorCode: 'BOOKING_MISMATCH',
             error: 'Booking verification mismatch.',
+            mode: 'rejected',
+          }
+        }
+        const createdAtMs = doc?.createTime ? Date.parse(doc.createTime) : NaN
+        const nowMs = params.now ?? Date.now()
+        if (Number.isFinite(createdAtMs) && nowMs - createdAtMs > BOOKING_LOCK_MAX_AGE_MS) {
+          return {
+            ok: false,
+            status: 403,
+            errorCode: 'BOOKING_ALERT_EXPIRED',
+            error: 'Booking notification window expired.',
             mode: 'rejected',
           }
         }
